@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Última Noche — TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Permanent+Marker&family=Caveat:wght@600;700&family=Anton&family=Archivo+Black&family=Bowlby+One&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/collage.css">
+<style>
+  #scene{ position:absolute; inset:0; z-index:3 }
+  .zone{ position:absolute; z-index:5 }
+  .asset-cut{ position:absolute; pointer-events:none; transform:rotate(var(--rot,0deg)); z-index:var(--z,2);
+    filter:drop-shadow(0 18px 20px rgba(0,0,0,.58)) drop-shadow(0 4px 5px rgba(0,0,0,.45)) }
+  .asset-cut img{ width:100%; height:auto; display:block }
+  .asset-cut.soft{ opacity:.36; mix-blend-mode:screen; filter:drop-shadow(0 0 18px rgba(229,139,88,.12)) }
+  .asset-cut.dim{ opacity:.28; filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) saturate(.8) }
+  .asset-cut.card{ opacity:.5; filter:drop-shadow(0 15px 17px rgba(0,0,0,.62)) saturate(.86) sepia(.04) }
+  .asset-cut.backdrop{ opacity:.18; mix-blend-mode:screen; filter:blur(.2px) drop-shadow(0 0 24px rgba(201,140,242,.1)) }
+  .scene-sparkle{ position:absolute; inset:0; pointer-events:none; z-index:1;
+    background:
+      radial-gradient(circle at 16% 30%, rgba(255,236,190,.18) 0 1px, transparent 2px),
+      radial-gradient(circle at 76% 20%, rgba(201,140,242,.16) 0 1px, transparent 2px),
+      radial-gradient(circle at 88% 72%, rgba(229,139,88,.14) 0 1px, transparent 2px);
+    opacity:.24 }
+  .sec-h{ font-family:var(--display-alt); text-transform:uppercase; color:var(--crema); letter-spacing:.5px;
+    font-size:32px; margin:0 0 14px; transform:rotate(-1deg); text-shadow:0 3px 0 rgba(0,0,0,.4) }
+
+  /* ---- HERO (legible pero mola: Rocket Pop) ---- */
+  .brand{ left:70px; top:56px; width:1180px }
+  .brand .kicker{ font-family:var(--mono); letter-spacing:.42em; color:var(--ambar); font-size:20px; text-transform:uppercase }
+  .brand .t1{ font-family:var(--display); color:var(--crema); font-size:150px; line-height:.8; text-transform:uppercase;
+    text-shadow:0 6px 0 rgba(0,0,0,.5), 0 20px 38px rgba(0,0,0,.65); margin:10px 0 0 }
+  .brand .t1 em{ font-style:normal; color:var(--rosa-fuerte); text-shadow:0 6px 0 rgba(0,0,0,.5), 0 0 42px rgba(255,79,147,.5) }
+
+  /* ---- reloj (Anton, encaja dentro del cuadro) ---- */
+  .clock{ width:262px }
+  .clock .t{ font-family:var(--display-alt); font-size:76px; line-height:1; color:var(--ink); margin:2px 0 0 }
+  .clock .d{ font-family:var(--mono); font-size:18px; color:var(--ink-soft); text-transform:capitalize; margin-top:4px }
+
+  /* ---- ahora suena ---- */
+  .np{ width:600px; display:flex; gap:18px }
+  .np .cover{ width:128px; height:128px; flex:0 0 128px; object-fit:cover; border:6px solid #fff; box-shadow:var(--sh-2); background:#cabfa9 }
+  .np .title{ font-family:var(--display); font-size:38px; line-height:.92; text-transform:uppercase; color:var(--ink) }
+  .np .artist{ font-family:var(--mono); font-size:20px; color:var(--ink-soft); margin-top:6px }
+  .np .by{ font-family:var(--hand); font-size:25px; color:var(--rojo-sucio); margin-top:10px }
+  .np .pulse{ width:12px; height:12px; border-radius:50%; background:var(--verde-acido); box-shadow:0 0 0 0 rgba(174,197,58,.6); animation:pulse 1.6s infinite }
+  @keyframes pulse{ 70%{ box-shadow:0 0 0 13px rgba(174,197,58,0) } 100%{ box-shadow:0 0 0 0 rgba(174,197,58,0) } }
+
+  /* ---- participantes ---- */
+  .plabel{ display:inline-block; margin:6px 9px 6px 0; font-size:18px }
+  .count{ font-family:var(--display-alt); font-size:78px; color:var(--crema); line-height:.8; text-shadow:0 4px 0 rgba(0,0,0,.4) }
+  .count em{ font-style:normal; font-size:38px; color:var(--ambar) }
+  .count-cap{ font-family:var(--mono); text-transform:uppercase; letter-spacing:.2em; font-size:15px; color:var(--crema-2); margin-left:10px }
+
+  /* ---- VAN GANANDO (por persona) ---- */
+  .rank h3{ font-family:var(--display-alt); font-size:40px; color:var(--crema); transform:rotate(-1.5deg); margin:0 0 6px;
+    text-transform:uppercase; text-shadow:0 4px 0 rgba(0,0,0,.45) }
+  .rank .h3-sub{ font-family:var(--mono); font-size:14px; letter-spacing:.22em; color:var(--crema-2); text-transform:uppercase; margin:0 0 16px }
+  .rank-row{ display:flex; align-items:center; gap:12px; background:var(--blanco-roto); padding:10px 16px; margin-bottom:10px;
+    box-shadow:var(--sh-2); position:relative; background-image:var(--paper-tex); background-blend-mode:multiply }
+  .rank-row.lead{ padding:14px 16px; background:var(--crema) }
+  .rank-row .pos{ font-family:var(--display-alt); font-size:26px; color:var(--ink-soft); width:32px; text-align:center }
+  .rank-row .dot{ width:18px; height:18px; border-radius:50%; background:var(--team,#999); box-shadow:inset 0 0 0 2px #fff }
+  .rank-row .nm{ font-family:var(--display-alt); font-size:27px; text-transform:uppercase; color:var(--ink); letter-spacing:.4px }
+  .rank-row.lead .nm{ font-size:33px }
+  .rank-row .pts{ margin-left:auto; font-family:var(--display-alt); font-size:34px; color:var(--ink) }
+  .rank-row.lead .pts{ font-size:46px; color:var(--rojo-sucio) }
+  .rank-row .star{ position:absolute; right:-14px; top:-18px; font-size:34px; transform:rotate(12deg); filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) }
+
+  /* ---- siguiente (otra fuente: serif) ---- */
+  .next-t{ font-family:var(--serif); font-style:italic; font-size:42px; color:var(--ink); margin-top:4px; line-height:1 }
+
+  /* ===== STANDBY físico (la información vive SOBRE objetos, sin cajas) ===== */
+  .tag-time{ position:absolute; background:var(--papel); padding:10px 18px 12px; box-shadow:var(--sh-2); transform:rotate(var(--rot,5deg));
+    background-image:var(--paper-tex); background-blend-mode:multiply; z-index:7 }
+  .tag-time::before{ content:""; position:absolute; top:12px; left:-8px; width:13px; height:13px; border-radius:50%; background:var(--oscuro-2); box-shadow:inset 0 0 0 3px var(--papel) }
+  .tag-time .t{ font-family:var(--display-alt); font-size:58px; line-height:.86; color:var(--ink); letter-spacing:1px }
+  .tag-time .d{ font-family:var(--hand); font-size:19px; color:var(--ink-soft); margin-top:2px }
+  .np-cover{ position:absolute; width:150px; background:var(--blanco-roto); padding:9px 9px 30px; box-shadow:var(--sh-3); transform:rotate(var(--rot,4deg)); z-index:8 }
+  .np-cover img{ width:100%; height:132px; object-fit:cover; background:#cabfa9; display:block }
+  .np-cover .cap{ position:absolute; left:0; right:0; bottom:7px; text-align:center; font-family:var(--hand); font-size:17px; color:var(--ink-soft) }
+  .np-strip{ position:absolute; background:var(--crema); color:var(--ink); padding:12px 18px; box-shadow:var(--sh-2); transform:rotate(var(--rot,-2deg));
+    background-image:var(--paper-tex); background-blend-mode:multiply; z-index:7; max-width:430px }
+  .np-strip .tt{ font-family:var(--display-alt); font-size:30px; text-transform:uppercase; line-height:.95 }
+  .np-strip .ar{ font-family:var(--mono); font-size:18px; color:var(--ink-soft); margin-top:3px }
+  .rank-hd{ position:absolute; font-family:var(--display-alt); font-size:40px; color:var(--crema); text-transform:uppercase; transform:rotate(-2deg);
+    text-shadow:0 4px 0 rgba(0,0,0,.45); z-index:10 }
+  .rank-hd small{ display:block; font-family:var(--mono); font-size:14px; letter-spacing:.2em; color:var(--crema-2); margin-top:2px }
+  .rank-pol{ position:absolute; width:150px; background:var(--blanco-roto); padding:9px 9px 34px; box-shadow:var(--sh-3); transform:rotate(var(--rot,0deg)) }
+  .rank-pol .sw{ height:120px; display:grid; place-items:center; position:relative }
+  .rank-pol .sw .p{ font-family:var(--display-alt); font-size:60px; color:rgba(255,255,255,.92); text-shadow:0 3px 6px rgba(0,0,0,.5) }
+  .rank-pol .nm{ position:absolute; left:0; right:0; bottom:8px; text-align:center; font-family:var(--hand); font-size:23px; color:var(--ink) }
+  .rank-pol .pts{ position:absolute; top:-16px; right:-16px; width:54px; height:54px; border-radius:50%; background:var(--amarillo); border:3px solid #fff;
+    display:grid; place-items:center; font-family:var(--display-alt); font-size:23px; color:var(--ink); box-shadow:var(--sh-2); transform:rotate(9deg) }
+  .rank-pol.lead{ width:214px } .rank-pol.lead .sw{ height:176px } .rank-pol.lead .sw .p{ font-size:96px }
+  .rank-pol.lead .nm{ font-size:30px } .rank-pol.lead .pts{ width:78px; height:78px; font-size:34px; background:var(--rosa-fuerte); color:#fff; border-width:4px }
+  .ptag{ display:inline-block; background:var(--papel); color:var(--ink); padding:6px 13px; margin:5px 7px 5px 0; font-family:var(--mono); font-size:18px;
+    box-shadow:var(--sh-1); transform:rotate(var(--rot,-2deg)); border-left:5px solid var(--team,#999); background-image:var(--paper-tex); background-blend-mode:multiply }
+  .count-stk{ position:absolute; width:118px; height:118px; border-radius:50%; background:var(--rosa-fuerte); border:5px solid #fff; box-shadow:var(--sh-3);
+    display:grid; place-content:center; text-align:center; transform:rotate(var(--rot,-6deg)); z-index:9 }
+  .count-stk b{ font-family:var(--display-alt); font-size:46px; color:#fff; line-height:.8 }
+  .count-stk span{ font-family:var(--mono); font-size:11px; color:#fff; letter-spacing:.08em; margin-top:3px }
+
+  /* ---- disco girando (ahora suena) — pieza cálida y bonita ---- */
+  .vinyl-wrap{ position:absolute; width:330px; height:330px; z-index:5 }
+  .glow-pool{ position:absolute; border-radius:50%; background:radial-gradient(circle, rgba(229,139,88,.34), rgba(229,139,88,0) 70%); z-index:0 }
+  .vinyl{ position:absolute; inset:0; border-radius:50%; z-index:2; animation:spin 6s linear infinite;
+    background:
+      repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.045) 0 1px, transparent 1px 5px),
+      radial-gradient(circle at 50% 50%, #2a2a2f 0 30%, #0c0c0f 31%, #141417 60%, #060608 100%);
+    box-shadow:0 26px 60px rgba(0,0,0,.65), inset 0 0 34px rgba(0,0,0,.7), inset 0 0 0 2px rgba(255,255,255,.05) }
+  .vinyl .label{ position:absolute; inset:32%; border-radius:50%; overflow:hidden; background:var(--ambar); box-shadow:0 0 0 5px rgba(0,0,0,.45) }
+  .vinyl .label img{ width:100%; height:100%; object-fit:cover; display:block }
+  .vinyl-shine{ position:absolute; inset:0; border-radius:50%; z-index:3; pointer-events:none;
+    background:linear-gradient(125deg, transparent 42%, rgba(255,255,255,.10) 49%, transparent 56%) }
+  .vinyl-hole{ position:absolute; left:50%; top:50%; width:13px; height:13px; border-radius:50%; background:#060608; transform:translate(-50%,-50%); z-index:4; box-shadow:0 0 0 3px rgba(255,255,255,.06) }
+  @keyframes spin{ to{ transform:rotate(360deg) } }
+  .np-song{ position:absolute; z-index:6 }
+  .np-song .kick{ font-family:var(--mono); letter-spacing:.34em; text-transform:uppercase; color:var(--ambar); font-size:16px; margin-bottom:10px; display:flex; align-items:center; gap:9px }
+  .np-song .pulse{ width:11px; height:11px; border-radius:50%; background:var(--verde-acido); box-shadow:0 0 0 0 rgba(174,197,58,.6); animation:pulse 1.6s infinite; display:inline-block }
+  .np-song .tt{ font-family:var(--display-alt); font-size:48px; text-transform:uppercase; color:var(--crema); line-height:.95; text-shadow:0 3px 0 rgba(0,0,0,.4) }
+  .np-song .ar{ font-family:var(--mono); font-size:23px; color:var(--crema-2); margin-top:8px }
+  .np-song .by{ font-family:var(--hand); font-size:26px; color:var(--ambar); margin-top:12px }
+
+  /* ---- VOTING ---- */
+  .vote-card{ position:absolute; top:0; background:var(--papel); color:var(--ink); padding:26px 22px 20px; box-shadow:var(--sh-3);
+    transform:rotate(var(--rot,0deg)); border-top:12px solid var(--acc); background-image:var(--paper-tex); background-blend-mode:multiply; text-align:center }
+  .vote-card.glow{ box-shadow:0 0 0 4px var(--acc), 0 0 46px 10px color-mix(in srgb, var(--acc) 55%, transparent), var(--sh-3); z-index:8 }
+  .vc-name{ font-family:var(--display-alt); font-size:46px; text-transform:uppercase; margin:8px 0 18px; line-height:.92 }
+  .vc-dots{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; min-height:30px; margin-bottom:16px }
+  .vdot{ width:22px; height:22px; border-radius:50%; border:3px solid #fff; box-shadow:var(--sh-1); display:inline-block }
+  .vc-none{ font-family:var(--mono); font-size:16px; color:var(--ink-soft); opacity:.7 }
+  .vc-bar{ height:16px; background:rgba(0,0,0,.14); border-radius:10px; overflow:hidden; margin-bottom:10px }
+  .vc-bar span{ display:block; height:100% }
+  .vc-count{ font-family:var(--mono); font-size:18px; color:var(--ink-soft) }
+  .vc-count b{ font-family:var(--display-alt); font-size:30px; color:var(--ink) }
+  .va-gana{ position:absolute; top:-24px; right:-16px; background:var(--rosa-fuerte); color:#fff; font-family:var(--display-alt);
+    font-size:22px; padding:7px 15px; transform:rotate(8deg); box-shadow:var(--sh-2); text-transform:uppercase; letter-spacing:1px }
+  .vc-tape{ position:absolute; top:-14px; left:50%; width:120px; height:30px; transform:translateX(-50%) rotate(-3deg);
+    background:linear-gradient(135deg,rgba(228,212,166,.6),rgba(198,180,135,.42)); mix-blend-mode:multiply }
+
+  /* ---- LOADING / TELETRANSPORTE ---- */
+  .warp{ position:absolute; inset:-20%; z-index:1; pointer-events:none; opacity:.45;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 5deg, rgba(255,255,255,.06) 5deg 6deg);
+    animation:warp 1.1s linear infinite }
+  @keyframes warp{ to{ transform:scale(1.7) rotate(7deg) } }
+  .load-kick{ font-family:var(--mono); letter-spacing:.42em; text-transform:uppercase; color:var(--ambar); font-size:24px }
+  .load-game{ font-family:var(--display-chrome); font-size:150px; line-height:.88; text-transform:uppercase; margin:14px 0;
+    text-shadow:0 6px 0 rgba(0,0,0,.5), 0 0 55px currentColor }
+  .load-bar{ width:620px; height:18px; background:rgba(255,255,255,.12); border-radius:12px; margin:8px auto; overflow:hidden }
+  .load-bar span{ display:block; height:100%; width:0; border-radius:12px; animation:loadfill 2.6s ease-in-out forwards }
+  @keyframes loadfill{ 0%{width:0} 100%{width:100%} }
+  .load-sub{ font-family:var(--hand); font-size:34px; color:var(--crema); margin-top:12px }
+
+  /* ---- GAME INTRO (épico, zoom) ---- */
+  @keyframes zoomin{ from{ transform:scale(.82); opacity:0 } to{ transform:scale(1); opacity:1 } }
+  .anim-zoom{ animation:zoomin .6s cubic-bezier(.2,.9,.3,1.1) both }
+  .gi{ position:absolute; inset:0; display:grid; place-content:center; text-align:center; z-index:5 }
+  .gi-kick{ font-family:var(--mono); letter-spacing:.5em; text-transform:uppercase; color:var(--ambar); font-size:24px }
+  .gi-title{ font-family:var(--display-chrome); font-size:172px; line-height:.84; text-transform:uppercase; margin:10px 0 6px; color:var(--crema) }
+  .gi-tag{ font-family:var(--serif); font-style:italic; font-size:40px; color:var(--crema-2); margin-bottom:28px }
+  .gi-how{ display:inline-block; max-width:1040px; font-family:var(--sans); font-size:30px; color:var(--ink); padding:22px 32px }
+  .gi-roles{ display:flex; gap:40px; justify-content:center; margin-top:30px }
+  .gi-role{ background:#171a22; color:var(--crema); padding:16px 28px; box-shadow:var(--sh-2); min-width:300px }
+  .gi-role .v{ font-family:var(--display-alt); font-size:30px; text-transform:uppercase; margin-top:6px }
+  .gi-stamp{ position:absolute; bottom:78px; left:50%; transform:translateX(-50%) rotate(-4deg); color:var(--rojo);
+    border:6px solid var(--rojo); padding:10px 28px; font-family:var(--display-alt); font-size:42px; letter-spacing:3px; text-transform:uppercase; opacity:.92 }
+
+  /* ---- placeholders ---- */
+  .ph-scene{ position:absolute; inset:0; display:grid; place-items:center }
+  .ph-card{ text-align:center; max-width:1040px; padding:60px 76px }
+  .ph-card .nm{ font-family:var(--display); font-size:120px; color:var(--ink); line-height:.84; text-transform:uppercase }
+  .ph-card .sub{ font-family:var(--serif); font-style:italic; font-size:26px; color:var(--ink-soft); margin-top:22px }
+  .ph-stamp{ position:absolute; top:46px; right:90px; color:var(--rojo); border:5px solid var(--rojo); padding:10px 18px;
+    font-family:var(--display-alt); font-size:30px; letter-spacing:3px; transform:rotate(-9deg); opacity:.82; border-radius:6px }
+
+  /* ---- LOBBY ---- */
+  .qr-card{ background:var(--blanco-roto); padding:22px 22px 14px; box-shadow:var(--sh-3); position:relative }
+  .qr-card img{ width:340px; height:340px; image-rendering:pixelated; background:#fff; display:block }
+  .qr-cap{ font-family:var(--hand); font-size:26px; color:var(--ink-soft); text-align:center; margin-top:10px }
+  .join-scrap{ display:inline-block; margin:8px; font-size:22px; padding:8px 16px }
+  .lobby-count{ font-family:var(--display-alt); font-size:128px; color:var(--crema); line-height:.78; text-shadow:0 5px 0 rgba(0,0,0,.45) }
+  .lobby-count em{ font-style:normal; color:var(--ambar); font-size:56px }
+
+  /* ---- TEAM_REVEAL ---- */
+  .team-col{ position:absolute; top:300px; width:420px }
+  .team-col .hd{ font-family:var(--display-alt); font-size:42px; text-transform:uppercase; color:#fff; padding:12px 20px;
+    background:var(--team,#555); box-shadow:var(--sh-2); transform:rotate(var(--rot,-1deg)); letter-spacing:1px }
+  .team-col .pl{ font-family:var(--hand); font-size:32px; color:var(--crema); margin:16px 0 0 20px; display:block; text-shadow:0 2px 5px rgba(0,0,0,.6) }
+
+  /* ===================== STANDBY v2 — mesa cálida (referencia) ===================== */
+  .cozy-bg{ position:absolute; inset:0; z-index:0; overflow:hidden;
+    background:
+      radial-gradient(70% 50% at 50% 2%, rgba(125,82,42,.5), rgba(20,14,10,0) 62%),
+      radial-gradient(120% 95% at 50% 26%, #241a12 0%, #18110b 46%, #0c0806 100%) }
+  .cozy-bg .wood{ position:absolute; left:0; right:0; bottom:0; height:40%;
+    background:linear-gradient(180deg, rgba(36,22,12,0), rgba(34,20,11,.55) 45%, rgba(22,13,7,.82));
+    box-shadow:inset 0 40px 90px rgba(0,0,0,.45) }
+  .cozy-bg .bokeh{ position:absolute; border-radius:50%; filter:blur(13px) }
+  .cozy-bg::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 100% at 50% 46%, transparent 50%, rgba(4,3,2,.66)) }
+
+  .brand2{ position:absolute; left:70px; top:42px; width:560px; z-index:6 }
+  .brand2 .promo{ font-family:var(--mono); letter-spacing:.3em; color:var(--rosa-fuerte); font-size:19px; text-transform:uppercase; margin-bottom:8px }
+  .brand2 .t1{ font-family:var(--display); font-size:120px; line-height:.8; text-transform:uppercase; color:#fff; text-shadow:0 4px 0 rgba(0,0,0,.4), 0 16px 30px rgba(0,0,0,.6) }
+  .brand2 .t1 em{ font-style:normal; color:var(--rosa-fuerte) }
+  .brand2 .tagline{ display:inline-block; margin-top:16px; font-family:var(--hand); font-size:24px; color:var(--ink); background:var(--crema); padding:6px 16px; transform:rotate(-1.5deg); box-shadow:var(--sh-1) }
+
+  .clock2{ position:absolute; right:60px; top:50px; background:#15110d; color:var(--crema); padding:16px 26px; border-radius:10px; box-shadow:var(--sh-2); z-index:6; display:flex; align-items:center; gap:18px; border:1px solid rgba(255,255,255,.06) }
+  .clock2 .ic{ width:42px; height:42px; border-radius:50%; border:3px solid var(--rosa-fuerte); position:relative; flex:0 0 42px }
+  .clock2 .ic::before,.clock2 .ic::after{ content:""; position:absolute; left:50%; top:50%; background:var(--rosa-fuerte); transform-origin:bottom; border-radius:2px }
+  .clock2 .ic::before{ width:3px; height:13px; transform:translate(-50%,-100%) rotate(38deg) }
+  .clock2 .ic::after{ width:3px; height:10px; transform:translate(-50%,-100%) rotate(-72deg) }
+  .clock2 .t{ font-family:var(--display-alt); font-size:56px; line-height:.9 }
+  .clock2 .d{ font-family:var(--mono); font-size:14px; letter-spacing:.12em; color:var(--rosa-fuerte); text-transform:uppercase }
+
+  .player{ position:absolute; left:70px; top:432px; z-index:5; display:flex; align-items:center }
+  .player .disc{ position:relative; width:170px; height:170px; border-radius:50%; margin-right:-56px; z-index:1; animation:spin 6s linear infinite;
+    background:repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 1px, transparent 1px 5px), radial-gradient(circle,#2a2a2f 0 26%,#0c0c0f 27%,#141417 60%,#060608 100%);
+    box-shadow:0 18px 36px rgba(0,0,0,.6), inset 0 0 24px rgba(0,0,0,.7) }
+  .player .disc .lab{ position:absolute; inset:34%; border-radius:50%; background:var(--rosa-fuerte); box-shadow:0 0 0 4px rgba(0,0,0,.4); overflow:hidden }
+  .player .disc .lab img{ width:100%; height:100%; object-fit:cover }
+  .player .pcard{ position:relative; z-index:2; width:404px; background:var(--crema); border-radius:12px; padding:20px 26px 16px 70px; box-shadow:var(--sh-3); background-image:var(--paper-tex); background-blend-mode:multiply }
+  .player .tab{ display:inline-block; background:var(--rosa-fuerte); color:#fff; font-family:var(--mono); font-size:12px; letter-spacing:.2em; padding:4px 12px; text-transform:uppercase; transform:rotate(-2deg) }
+  .player .tt{ font-family:var(--display-alt); font-size:34px; color:var(--ink); margin:10px 0 2px; line-height:1 }
+  .player .sub{ font-family:var(--sans); font-size:17px; color:var(--ink-soft) }
+  .player .prog{ height:6px; background:rgba(0,0,0,.14); border-radius:4px; margin:14px 0 6px; position:relative }
+  .player .prog span{ position:absolute; left:0; top:0; bottom:0; background:var(--rosa-fuerte); border-radius:4px }
+  .player .prog i{ position:absolute; top:50%; width:13px; height:13px; border-radius:50%; background:var(--rosa-fuerte); transform:translate(-50%,-50%); box-shadow:0 1px 3px rgba(0,0,0,.4) }
+  .player .times{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:13px; color:var(--ink-soft) }
+  .player .ctrls{ display:flex; align-items:center; justify-content:center; gap:26px; margin:8px 0 2px }
+  .player .ctrls .b{ font-size:22px; color:var(--ink-soft) }
+  .player .ctrls .play{ width:52px; height:52px; border-radius:50%; background:var(--rosa-fuerte); color:#fff; display:grid; place-items:center; font-size:22px; box-shadow:var(--sh-2) }
+  .player .by{ text-align:center; font-family:var(--hand); font-size:20px; color:var(--ink-soft); margin-top:8px }
+
+  .featured{ position:absolute; z-index:5; background:#f6f1e6; padding:18px 18px 60px; box-shadow:var(--sh-3); transform:rotate(var(--rot,-1deg)) }
+  .featured > img, .featured .ph{ display:block; width:100%; height:444px; object-fit:cover; background:#cabfa9 }
+  .featured .cap{ text-align:center; font-family:var(--hand); font-size:30px; color:var(--ink-soft); margin-top:14px }
+  .featured .tab{ position:absolute; top:-20px; right:-18px; background:var(--rosa-fuerte); color:#fff; font-family:var(--mono); font-size:13px; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; transform:rotate(6deg); box-shadow:var(--sh-2); text-align:center; line-height:1.2 }
+
+  .board{ position:absolute; z-index:5; background:linear-gradient(180deg,#1d1d24,#141318); border-radius:16px; padding:22px 26px 24px; box-shadow:var(--sh-3); border:1px solid rgba(255,255,255,.06) }
+  .board h3{ text-align:center; font-family:var(--display-alt); font-size:38px; color:var(--crema); text-transform:uppercase; margin:0 0 18px; letter-spacing:1px }
+  .board .top3{ display:flex; gap:18px; justify-content:center }
+  .board .p3{ position:relative; width:152px; background:#f6f1e6; padding:8px 8px 10px; box-shadow:var(--sh-2); transform:rotate(var(--rot,0deg)) }
+  .board .p3 .sw{ height:148px; display:grid; place-items:center; color:#fff; font-family:var(--display-alt); font-size:62px; text-shadow:0 2px 6px rgba(0,0,0,.5) }
+  .board .p3 .nm{ font-family:var(--display-alt); font-size:24px; color:var(--ink); text-transform:uppercase; text-align:center; margin-top:8px; line-height:1 }
+  .board .p3 .pts{ position:absolute; right:6px; bottom:40px; background:var(--rosa-fuerte); color:#fff; font-family:var(--display-alt); font-size:18px; padding:2px 9px; transform:rotate(-4deg); box-shadow:var(--sh-1) }
+  .board .p3 .medal{ position:absolute; top:-12px; left:-12px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-family:var(--display-alt); font-size:20px; color:#2a1d0a; box-shadow:var(--sh-2); border:3px solid #fff }
+  .board .rows{ margin-top:18px }
+  .board .rw{ display:flex; align-items:center; gap:14px; padding:9px 6px; border-bottom:1px dashed rgba(255,255,255,.12); font-family:var(--display-alt); color:var(--crema); font-size:27px }
+  .board .rw .n{ color:var(--crema-2); width:26px } .board .rw .nm{ text-transform:uppercase } .board .rw .pt{ margin-left:auto; color:var(--rosa-fuerte) }
+
+  .nextnote{ position:absolute; z-index:5; width:332px; background:#e9c45a; color:var(--ink); padding:0 0 16px; box-shadow:var(--sh-3); transform:rotate(var(--rot,-1deg));
+    background-image:repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 30px, rgba(0,0,0,.05) 30px 31px) }
+  .nextnote .hd{ background:#1a1206; color:var(--crema); font-family:var(--mono); letter-spacing:.18em; font-size:14px; text-transform:uppercase; text-align:center; padding:9px }
+  .nextnote .gm{ font-family:var(--display-alt); font-size:38px; text-transform:uppercase; text-align:center; margin:16px 12px 6px; line-height:.95 }
+  .nextnote .cta{ display:block; width:max-content; margin:6px auto 0; background:var(--rosa-fuerte); color:#fff; font-family:var(--hand); font-size:20px; padding:4px 16px; transform:rotate(-2deg) }
+
+  .sala{ position:absolute; z-index:5; width:380px; background:var(--crema); padding:18px 22px 20px; box-shadow:var(--sh-3); transform:rotate(var(--rot,1deg));
+    background-image:repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 31px, rgba(90,120,160,.16) 31px 32px) }
+  .sala .tab{ display:inline-block; background:var(--rosa-fuerte); color:#fff; font-family:var(--mono); font-size:13px; letter-spacing:.2em; padding:4px 12px; text-transform:uppercase }
+  .sala .big{ font-family:var(--display-alt); font-size:62px; color:var(--ink); line-height:.9; margin-top:10px }
+  .sala .cap{ font-family:var(--mono); font-size:14px; letter-spacing:.14em; color:var(--ink-soft); text-transform:uppercase }
+  .sala .avs{ display:flex; margin-top:14px }
+  .sala .av{ width:46px; height:46px; border-radius:50%; border:3px solid var(--crema); margin-left:-10px; display:grid; place-items:center; color:#fff; font-family:var(--display-alt); font-size:18px; box-shadow:var(--sh-1) }
+  .sala .av:first-child{ margin-left:0 }
+  .sala .more{ width:46px; height:46px; border-radius:50%; border:3px solid var(--crema); margin-left:-10px; background:#cdbfa3; color:var(--ink); display:grid; place-items:center; font-family:var(--display-alt); font-size:15px }
+
+  .channel-bug{ position:absolute; right:34px; bottom:24px; z-index:40; font-family:var(--mono); font-size:15px;
+    color:var(--crema); opacity:.5; letter-spacing:.2em; text-transform:uppercase }
+  .channel-bug::before{ content:"●"; color:var(--rojo); margin-right:8px; animation:flicker 3s infinite }
+</style>
+</head>
+<body class="tv-root">
+  <div class="tv-stage">
+    <div class="night-bg"></div>
+    <div class="string-lights"></div>
+    <div id="scene"></div>
+    <div class="vintage"></div>
+    <div class="scanlines"></div>
+    <div class="grain-overlay"></div>
+    <div class="channel-bug" id="bug">LUN · STANDBY</div>
+  </div>
+
+  <script src="/shared/collage.js"></script>
+  <script>
+  const $scene = document.getElementById('scene');
+  const $bug = document.getElementById('bug');
+  const state = { ev:null, sp:null, snap:null, photos:[] };
+  const OBJ = '/assets/collage/objects/';
+  const EXTRA = '/assets/lun-extra/';
+  LUN.fitStage('.tv-stage');
+
+  function extra(name, left, top, width, rotate=0, z=2, cls=''){
+    return `<div class="asset-cut ${cls}" style="left:${left}px;top:${top}px;width:${width}px;--rot:${rotate}deg;--z:${z}"><img src="${EXTRA}${LUN.esc(name)}" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></div>`;
+  }
+  function cut(name, left, top, width, rotate=0, z=3, cls=''){
+    return `<div class="asset-cut ${cls}" style="left:${left}px;top:${top}px;width:${width}px;--rot:${rotate}deg;--z:${z}"><img src="${OBJ}${name}.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></div>`;
+  }
+  function sparkle(){ return '<div class="scene-sparkle"></div>'; }
+  function cardFan(left, top, scale=1, z=2){
+    return [
+      extra('card-back-blue.png', left, top+26*scale, 92*scale, -16, z, 'card dim'),
+      extra('hearts-q.png', left+58*scale, top+4*scale, 84*scale, 8, z+1, 'card'),
+      extra('spades-a.png', left+112*scale, top+34*scale, 78*scale, 20, z, 'card dim')
+    ].join('');
+  }
+
+  // los 7 juegos. ÚLTIMO EXAMEN es el FINAL → no entra en votaciones.
+  const GAMES = {
+    'CONTRABANDO':   { c:'#c08a3e', tag:'pasa la mercancía sin que te pillen', how:'Consigue el objeto que pide la TV antes de que se acabe el tiempo.', tv:'objeto + temporizador', mob:'tu equipo' },
+    'PLANO SECUENCIA':{ c:'#c98cf2', tag:'una sola toma, todo el equipo', how:'Recread la escena de la referencia en una única toma seguida.', tv:'referencia + cuenta atrás', mob:'cámara /camera' },
+    'EL IMPOSTOR':   { c:'#b5443a', tag:'uno miente entre vosotros', how:'Descubrid quién no tiene la palabra. Hablad, sospechad y votad.', tv:'turnos + votación', mob:'tu palabra · votar' },
+    'EL MENTIROSO':  { c:'#aec53a', tag:'farol o verdad', how:'Suelta tus cartas mintiendo; que nadie te pille el farol.', tv:'cartas + turno', mob:'tus cartas' },
+    'EL PINTAMONAS': { c:'#ff4f93', tag:'dibuja y que lo adivinen', how:'Uno dibuja, el resto adivina a contrarreloj.', tv:'lienzo + tiempo', mob:'dibujar · adivinar' },
+    'CASO CERRADO':  { c:'#e8be3e', tag:'un juicio, una única verdad', how:'Fiscal, defensa y testigos exponen. El jurado decide al final.', tv:'el caso + fases', mob:'tu rol secreto' },
+    'ÚLTIMO EXAMEN': { c:'#3a86ff', tag:'el examen final de la noche', how:'Rosco por equipos: responde tu letra. Nadie responde dos veces seguidas.', tv:'rosco + letra', mob:'tu equipo', final:true }
+  };
+  function gameKey(label){ const L=(label||'').toUpperCase(); for(const k in GAMES){ if(L.includes(k)||k.includes(L)) return k; } return null; }
+  function gameColor(label){ const k=gameKey(label); return k?GAMES[k].c:'var(--violeta)'; }
+  function currentGameName(){
+    const ev=state.ev||{};
+    if(ev.activeGame){ const k=gameKey(ev.activeGame); return k||(ev.activeGame||'').toUpperCase(); }
+    const v=ev.vote; if(v&&v.options&&v.options.length){ const mx=Math.max(...v.options.map(o=>o.count||0)); const w=v.options.find(o=>(o.count||0)===mx); if(w) return (w.label||'').toUpperCase(); }
+    return 'EL JUEGO';
+  }
+
+  function sceneKey(){
+    const forced = new URLSearchParams(location.search).get('scene');
+    if (forced) return forced.toLowerCase();
+    const ph = ((state.ev && state.ev.phase) || 'STANDBY').toUpperCase();
+    const map = {
+      STANDBY:'standby', LOBBY:'lobby', TEAM_REVEAL:'team_reveal',
+      VOTING:'voting', LOADING:'loading', GAME_INTRO:'gameintro',
+      GAME:'gameintro', RESULTS:'results', RANKING:'ranking',
+      AWARDS:'awards', SHOWCASE:'showcase',
+      BOOT:'standby', ALERT:'standby', PHOTO:'standby',
+      VOTING_RESULT:'loading', MISSION:'gameintro', FINAL:'awards',
+    };
+    return map[ph] || 'standby';
+  }
+  function render(){ const k=sceneKey(); $bug.textContent='LUN · '+k.toUpperCase(); (SCENES[k]||SCENES.standby)(); }
+
+  function players(){ return (state.ev && state.ev.players) || (state.snap && state.snap.livePlayers) || []; }
+  function totalGuests(){ return (state.snap && state.snap.tvState && state.snap.tvState.guests && state.snap.tvState.guests.total) || 18; }
+  function suggestedBy(){ const sp=state.sp; if(!sp||!sp.current||!sp.activity) return null;
+    const t=(sp.current.title||'').toLowerCase(); const h=sp.activity.find(a=>(a.title||'').toLowerCase()===t); return h?h.addedBy:null; }
+
+  function fmt(ms){ ms=Number(ms)||0; const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function bokeh(){ const c=['rgba(235,150,90,.55)','rgba(245,185,120,.5)','rgba(255,170,130,.45)','rgba(201,140,242,.4)']; let h='';
+    for(let i=0;i<8;i++){ const x=(LUN.rand('bx'+i)*98).toFixed(1),y=(LUN.rand('by'+i)*52).toFixed(1),s=(60+LUN.rand('bs'+i)*120)|0;
+      h+=`<div class="bokeh" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;background:${c[i%4]};opacity:${(0.25+LUN.rand('bo'+i)*0.45).toFixed(2)}"></div>`; } return h; }
+
+  /* ---------- ESCENA: STANDBY (versión aprobada) ---------- */
+  function renderStandby(){
+    const cur = state.sp && state.sp.current;
+    const ev = state.ev || {};
+    const ps = players();
+
+    // recortes físicos sobre la mesa oscura
+    const cutouts =
+      cut('vintage-green-alarm-clock',1452,72,150,-6,6) +
+      extra('diamonds-k.png',1452,300,118,-9,3,'card') +
+      extra('hearts-q.png',1506,286,110,10,4,'card') +
+      cut('brass-telescope',1694,286,172,9,2) +
+      extra('cassette.png',92,824,200,-8,3) +
+      cut('dark-rose',-14,852,320,-10,2) +
+      cut('compass',652,800,120,-12,3) +
+      cut('pocket-watch',976,808,150,8,3) +
+      cut('open-journal',1166,852,236,-6,3) +
+      cut('skeleton-key',790,956,150,22,3) +
+      cut('phonograph',604,500,172,-6,6) +
+      extra('shooting-stars.png',968,82,150,-3,2,'soft');
+
+    // AHORA SUENA — tira azul
+    const by = suggestedBy();
+    const npInner = cur
+      ? `<img class="cover" src="${LUN.esc(cur.image||'')}" onerror="this.style.visibility='hidden'">
+         <div><span class="tag">ahora suena</span><div class="title">${LUN.esc(cur.title||'—')}</div>
+         <div class="artist">${LUN.esc(cur.artist||'')}</div>${by?`<div class="by">la puso ${LUN.esc(by)} ✦</div>`:''}</div>`
+      : `<div class="cover"></div>
+         <div><span class="tag">ahora suena</span><div class="title">silencio…</div>
+         <div class="artist">pon la primera canción de la noche</div></div>`;
+
+    // VAN GANANDO — POR PERSONA
+    const ranked = ps.slice().sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,6);
+    const maxP = ranked.length ? Math.max(...ranked.map(p=>p.points||0)) : 0;
+    const rows = ranked.length
+      ? ranked.map((p,i)=>{
+          const lead = maxP>0 && (p.points||0)===maxP && i===0;
+          return `<div class="rank-row team-${p.team} ${lead?'lead':''}" style="--rot:${LUN.rot('rr'+i,1)}">
+            <span class="pos">${i+1}</span><span class="dot"></span><span class="nm">${LUN.esc(p.name||'?')}</span><span class="pts">${p.points||0}</span></div>`;
+        }).join('')
+      : `<div class="rank-row" style="--rot:-1deg"><span class="nm" style="opacity:.6">aún sin puntos…</span></div>`;
+
+    // EN LA SALA — etiquetas recortadas
+    const labels = ps.length
+      ? ps.slice(0,18).map((p,i)=>`<span class="plabel label" style="--rot:${LUN.rot('pl'+(p.name||i),3.4)};${p.team?`border-bottom:4px solid ${LUN.TEAM_COLOR[p.team]||'#999'}`:''}">${LUN.esc(p.name||'?')}</span>`).join('')
+      : `<span class="plabel label" style="--rot:-2deg">aún no se ha unido nadie</span>`;
+
+    const next = ev.activeGame ? (gameKey(ev.activeGame)||ev.activeGame) : 'el pueblo decidirá el próximo juego';
+
+    $scene.innerHTML = sparkle() + cutouts +
+      `<div class="zone brand"><div class="kicker">✦ promoción 2022 – 2026 ✦</div>
+         <div class="t1">LA ÚLTIMA<br><em>NOCHE</em></div></div>
+
+       <div class="zone clock paper" style="left:1604px;top:90px;width:246px;--rot:3deg">
+         <span class="tag">hora</span><div class="t" id="clock-time">${LUN.hhmm()}</div><div class="d">${LUN.fecha()}</div></div>
+
+       <div class="zone np postit azul" style="left:80px;top:498px;--rot:-1.5deg"><div class="tape washi amber tl"></div>${npInner}</div>
+
+       <div class="zone" style="left:793px;top:486px;width:430px">
+         <h3 class="sec-h">EN LA SALA</h3><div>${labels}</div>
+         <div style="margin-top:14px"><span class="count">${ps.length}<em>/${totalGuests()}</em></span><span class="count-cap">en la fiesta</span></div></div>
+
+       <div class="zone rank" style="left:1400px;top:486px;width:466px">
+         <h3>VAN GANANDO ✦</h3><div class="h3-sub">por persona</div>${rows}</div>
+
+       <div class="zone ticket" style="left:80px;top:996px;width:808px;--rot:-1deg">
+         <div class="tape tl"></div><span class="tag">a continuación</span><div class="next-t">${LUN.esc(next)}</div></div>`;
+  }
+
+  /* ---------- ESCENA: VOTING ---------- */
+  function renderVoting(){
+    const v = state.ev && state.ev.vote;
+    if(!v){ placeholder('EL PUEBLO DECIDE','esperando a que se abra la votación')(); return; }
+    const total=v.total||0; const maxC=Math.max(0,...v.options.map(o=>o.count));
+    const n=v.options.length; const w=n<=2?560:(n===3?452:366); const gap=44;
+    const startL=(1920-(n*w+(n-1)*gap))/2;
+    const cards=v.options.map((o,i)=>{
+      const acc=gameColor(o.label); const lead=total>0&&o.count===maxC;
+      const pct=total?Math.round(o.count/total*100):0;
+      const dots=Array.from({length:Math.min(o.count,14)}).map(()=>`<span class="vdot" style="background:${acc}"></span>`).join('');
+      return `<div class="vote-card ${lead?'glow':''}" style="left:${startL+i*(w+gap)}px;width:${w}px;--rot:${LUN.rot('vc'+i,2.2)};--acc:${acc}">
+        ${lead?'<div class="va-gana">va ganando</div>':''}<div class="vc-tape"></div>
+        <div class="vc-name">${LUN.esc(o.label)}</div>
+        <div class="vc-dots">${dots||'<span class="vc-none">sin votos aún</span>'}</div>
+        <div class="vc-bar"><span style="width:${pct}%;background:${acc}"></span></div>
+        <div class="vc-count"><b>${o.count}</b> ${o.count===1?'voto':'votos'} · ${pct}%</div></div>`;
+    }).join('');
+    const closed = v.open===false;
+    $scene.innerHTML =
+      sparkle()+cut('dark-rose',-12,812,300,-9,2)+cut('skeleton-key',1706,150,150,18,2)+cut('compass',64,160,118,-12,2)+
+      extra('soft-hearts.png',306,224,82,-12,2,'soft')+
+      `<div class="zone" style="left:0;top:46px;width:1920px;text-align:center">
+        <div style="font-family:var(--mono);letter-spacing:.5em;color:var(--ambar);text-transform:uppercase;font-size:20px">✦ ${closed?'el pueblo ha decidido':'el pueblo decide'} ✦</div>
+        <div style="font-family:var(--display);color:var(--crema);font-size:88px;line-height:.85;text-transform:uppercase;margin-top:10px;text-shadow:0 5px 0 rgba(0,0,0,.5),0 18px 36px rgba(0,0,0,.6)">${LUN.esc(v.title||'¿A QUÉ JUGAMOS?')}</div></div>
+      <div class="zone" style="left:0;top:336px;width:1920px">${cards}</div>
+      <div class="zone hand" style="left:0;top:880px;width:1920px;text-align:center;font-size:32px;color:var(--crema);transform:rotate(-1deg);text-shadow:0 2px 6px rgba(0,0,0,.6)">${closed?'¡preparaos!':'vota desde tu móvil ✦'}</div>`;
+  }
+
+  /* ---------- ESCENA: LOADING / TELETRANSPORTE ---------- */
+  function renderLoading(){
+    const g = currentGameName(); const acc = gameColor(g);
+    $scene.innerHTML =
+      sparkle()+extra('moon.png',1460,160,185,-4,1,'backdrop')+
+      `<div class="warp" style="color:${acc}"></div>
+       <div class="zone" style="left:0;top:0;width:1920px;height:1080px;display:grid;place-content:center;text-align:center">
+         <div class="load-kick">preparaos · nos vamos a…</div>
+         <div class="load-game anim-zoom" style="color:${acc}">${LUN.esc(g)}</div>
+         <div class="load-bar"><span style="background:${acc}"></span></div>
+         <div class="load-sub">teletransportándonos al juego ✦</div>
+       </div>`;
+  }
+
+  /* ---------- ESCENA: GAME INTRO (épico) ---------- */
+  function renderGameIntro(){
+    const g = currentGameName(); const k=gameKey(g); const cfg=(k&&GAMES[k])||{c:'var(--violeta)',tag:'',how:'',tv:'—',mob:'—'};
+    $scene.innerHTML =
+      sparkle()+cut('dark-rose',-12,800,300,-9,2)+cut('skeleton-key',1706,150,150,18,2)+cut('moth',980,150,96,0,2)+
+      extra('shooting-stars.png',1320,140,132,9,2,'soft')+
+      `<div class="gi anim-zoom">
+         <div class="gi-kick">ahora se juega</div>
+         <div class="gi-title" style="color:${cfg.c};text-shadow:0 6px 0 rgba(0,0,0,.5),0 0 60px ${cfg.c}">${LUN.esc(g)}</div>
+         <div class="gi-tag">${LUN.esc(cfg.tag||'')}</div>
+         <div class="gi-how paper" style="--rot:-1deg"><div class="tape tl"></div>${LUN.esc(cfg.how||'')}</div>
+         <div class="gi-roles">
+           <div class="gi-role"><span class="tag">en la tv</span><div class="v">${LUN.esc(cfg.tv||'—')}</div></div>
+           <div class="gi-role"><span class="tag">en tu móvil</span><div class="v">${LUN.esc(cfg.mob||'—')}</div></div>
+         </div>
+         <div class="gi-stamp">¡empezamos!</div>
+       </div>`;
+  }
+
+  /* placeholders */
+  function placeholder(name, sub){
+    return function(){
+      $scene.innerHTML =
+        sparkle()+cut('dark-rose',120,650,300,-10,2) + cut('stack-of-mail',1500,640,280,8,2) + cut('moth',960,170,120,0,2) + cut('skeleton-key',300,250,150,-18,2) +
+        `<div class="ph-scene"><div class="ph-card paper paper--torn" style="--rot:-1.5deg">
+          <div class="tape tl"></div><div class="tape tr"></div>
+          <div class="nm">${name}</div><div class="sub">${sub}</div></div>
+          <div class="ph-stamp">en obra</div></div>`;
+    };
+  }
+
+  /* ---------- ESCENA: LOBBY ---------- */
+  function renderLobby(){
+    const ps = players(); const total = totalGuests();
+    const scraps = ps.length
+      ? ps.map((p,i)=>`<span class="join-scrap label anim-pop" style="animation-delay:${(i*0.06).toFixed(2)}s;--rot:${LUN.rot('j'+(p.name||i),4)};${p.team?`border-bottom:4px solid ${LUN.TEAM_COLOR[p.team]}`:''}">${LUN.esc(p.name)}</span>`).join('')
+      : `<span class="join-scrap label" style="--rot:-2deg">sé el primero en entrar…</span>`;
+    $scene.innerHTML =
+      sparkle()+cut('skeleton-key',1648,110,150,18,2)+cut('dark-rose',-12,802,320,-9,2)+cut('moth',902,150,90,0,2)+cut('compass',1500,824,150,-10,2)+
+      extra('moon.png',1512,574,148,-6,1,'backdrop')+
+      `<div class="zone brand" style="left:70px;top:44px;width:1100px">
+         <div class="kicker">✦ la última noche · promoción 2022–2026 ✦</div>
+         <div class="t1" style="font-size:122px">ENTRA<br><em>AL JUEGO</em></div></div>
+       <div class="zone" style="left:120px;top:420px"><div class="qr-card scrap" style="--rot:-2deg"><div class="pin violeta"></div>
+         <img src="/api/qr?path=/mobile&size=360" alt="QR" onerror="this.style.opacity=.2">
+         <div class="qr-cap">escanea con tu móvil ✦</div></div></div>
+       <div class="zone" style="left:640px;top:300px;width:640px">
+         <div class="tag" style="font-size:17px">jugadores dentro</div>
+         <div class="lobby-count">${ps.length}<em> / ${total}</em></div>
+         <div style="margin-top:18px">${scraps}</div></div>
+       <div class="zone hand" style="left:640px;top:902px;width:780px;font-size:36px;color:var(--crema);transform:rotate(-2deg);text-shadow:0 2px 6px rgba(0,0,0,.6)">cuando estéis todos… empieza la noche ✦</div>`;
+  }
+
+  /* ---------- ESCENA: TEAM_REVEAL ---------- */
+  function renderTeamReveal(){
+    const ps = players(); const byTeam={rojo:[],azul:[],amarillo:[],verde:[]};
+    ps.forEach(p=>{ if(byTeam[p.team]) byTeam[p.team].push(p); });
+    const cols = LUN.TEAM_ORDER.map((t,ci)=>{
+      const names = byTeam[t].length
+        ? byTeam[t].map((p,i)=>`<span class="pl anim-drop" style="animation-delay:${(ci*0.12+i*0.1).toFixed(2)}s">${LUN.esc(p.name)}</span>`).join('')
+        : `<span class="pl" style="opacity:.45">—</span>`;
+      return `<div class="team-col team-${t}" style="left:${70+ci*462}px;--rot:${LUN.rot('tc'+t,1.6)}">
+        <div class="hd">${LUN.TEAMS[t]}</div>${names}</div>`;
+    }).join('');
+    $scene.innerHTML =
+      `<div class="zone brand" style="left:70px;top:34px;width:1500px"><div class="kicker">✦ se reparten los equipos ✦</div>
+        <div class="t1" style="font-size:100px">LOS <em>EQUIPOS</em></div></div>` + cols + cut('moth',1720,120,86,0,2);
+  }
+
+  const SCENES = {
+    standby: renderStandby,
+    voting:  renderVoting,
+    loading: renderLoading,
+    lobby:   renderLobby,
+    team_reveal: renderTeamReveal,
+    gameintro: renderGameIntro,
+    game:    renderGameIntro,
+    results: placeholder('RESULTADOS','momento de victoria'),
+    ranking: placeholder('RANKING','el muro de recuerdos'),
+    awards:  placeholder('PREMIOS','trofeo y medallas'),
+    showcase:placeholder('GRACIAS POR ESTA NOCHE','promoción 2022 – 2026')
+  };
+
+  /* ═══════════════════════════════════════════════════════════
+     ESCENA: RESULTS — resultados del juego con deltas de puntos
+     ═══════════════════════════════════════════════════════════ */
+  function renderResults(){
+    const ev = state.ev || {};
+    const gs = ev.gameState || {};
+    const ps = players();
+    const gameName = ev.activeGame || 'RESULTADO';
+    const acc = gameColor(gameName);
+    const deltas = gs.lastRoundDeltas || ps.map(p=>({id:p.id,name:p.name,team:p.team,delta:0,total:p.points||0})).sort((a,b)=>b.total-a.total);
+    const top = deltas.slice(0,8);
+    const rows = top.map((d,i)=>{
+      const col = LUN.TEAM_COLOR[d.team]||'#888';
+      const plus = d.delta>0 ? `<span style="color:var(--verde-acido);font-size:24px;margin-left:8px">+${d.delta}</span>` : d.delta<0?`<span style="color:var(--rojo);font-size:24px;margin-left:8px">${d.delta}</span>`:'';
+      return `<div class="res-row ${i===0?'res-lead':''}" style="--rot:${LUN.rot('rr'+i,0.8)}">
+        <span class="res-pos">${i+1}</span>
+        <span class="res-dot" style="background:${col};box-shadow:0 0 10px ${col}"></span>
+        <span class="res-name">${LUN.esc(d.name||'?')}</span>
+        ${plus}
+        <span class="res-pts">${d.total||0}<small>pts</small></span>
+      </div>`;
+    }).join('');
+    $scene.innerHTML =
+      sparkle()+cut('dark-rose',-14,812,300,-9,2)+cut('skeleton-key',1700,120,140,18,2)+cut('moth',900,120,80,0,2)+
+      `<div class="zone" style="left:0;top:40px;width:1920px;text-align:center">
+         <div style="font-family:var(--mono);letter-spacing:.5em;color:var(--ambar);text-transform:uppercase;font-size:20px">✦ fin de partida ✦</div>
+         <div style="font-family:var(--display-chrome);font-size:110px;color:${acc};line-height:.85;text-shadow:0 6px 0 rgba(0,0,0,.5),0 0 50px ${acc};text-transform:uppercase;margin-top:8px">${LUN.esc(gameName)}</div>
+       </div>
+       <div class="zone" style="left:160px;top:280px;width:1600px">
+         <style>
+           .res-row{display:flex;align-items:center;gap:18px;background:var(--blanco-roto);padding:14px 24px;margin-bottom:12px;box-shadow:var(--sh-2);transform:rotate(var(--rot))}
+           .res-row.res-lead{background:var(--crema);padding:18px 24px}
+           .res-pos{font-family:var(--display-alt);font-size:28px;color:var(--ink-soft);width:36px}
+           .res-dot{width:20px;height:20px;border-radius:50%;flex:0 0 20px}
+           .res-name{font-family:var(--display-alt);font-size:34px;text-transform:uppercase;color:var(--ink);flex:1}
+           .res-lead .res-name{font-size:42px}
+           .res-pts{margin-left:auto;font-family:var(--display-alt);font-size:42px;color:var(--rojo-sucio)}
+           .res-pts small{font-size:18px;color:var(--ink-soft);margin-left:4px}
+           .res-lead .res-pts{font-size:56px}
+         </style>
+         ${rows}
+       </div>
+       <div class="zone hand" style="left:0;top:930px;width:1920px;text-align:center;font-size:36px;color:var(--crema);transform:rotate(-1.2deg);text-shadow:0 2px 6px rgba(0,0,0,.6)">los puntos ya están en el marcador ✦</div>`;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ESCENA: RANKING — marcador general con podio
+     ═══════════════════════════════════════════════════════════ */
+  function renderRanking(){
+    const ps = players().slice().sort((a,b)=>(b.points||0)-(a.points||0));
+    const top3 = ps.slice(0,3);
+    const rest  = ps.slice(3,10);
+
+    const MEDAL = ['🥇','🥈','🥉'];
+    const POD_W = [214, 170, 170];
+    const POD_BG= ['var(--amarillo)','rgba(180,180,190,1)','rgba(180,130,80,1)'];
+    const POD_C = ['var(--rosa-fuerte)','#aaa','#996633'];
+
+    const podium = top3.length ? top3.map((p,i)=>{
+      const col = LUN.TEAM_COLOR[p.team]||'#888';
+      const w = POD_W[i];
+      return `<div class="rank-pol ${i===0?'lead':''}" style="--rot:${LUN.rot('pod'+i,2)};width:${w}px">
+        <div class="sw" style="background:${col};height:${i===0?180:130}px">
+          <span class="p" style="font-size:${i===0?96:62}px">${MEDAL[i]}</span>
+        </div>
+        <div class="nm" style="font-size:${i===0?30:22}px">${LUN.esc(p.name||'?')}</div>
+        <div class="pts" style="background:${POD_C[i]};${i===0?'width:78px;height:78px;font-size:32px':'width:54px;height:54px;font-size:22px'}">${p.points||0}</div>
+      </div>`;
+    }).join('') : `<div style="font-family:var(--hand);font-size:44px;color:var(--crema-2)">aún sin puntos…</div>`;
+
+    const restRows = rest.map((p,i)=>{
+      const col = LUN.TEAM_COLOR[p.team]||'#888';
+      return `<div style="display:flex;align-items:center;gap:14px;padding:9px 16px;border-bottom:1px dashed rgba(255,255,255,.14);font-family:var(--display-alt);color:var(--crema);font-size:26px">
+        <span style="color:var(--crema-2);width:28px">${i+4}</span>
+        <span style="width:16px;height:16px;border-radius:50%;background:${col};flex:0 0 16px"></span>
+        <span style="text-transform:uppercase;flex:1">${LUN.esc(p.name||'?')}</span>
+        <span style="color:var(--rosa-fuerte)">${p.points||0}</span>
+      </div>`;
+    }).join('');
+
+    /* clasificación por equipos */
+    const byTeam = { rojo:0, azul:0, amarillo:0, verde:0 };
+    ps.forEach(p=>{ if(p.team && byTeam[p.team]!==undefined) byTeam[p.team]+=(p.points||0); });
+    const teamRank = LUN.TEAM_ORDER.slice().sort((a,b)=>byTeam[b]-byTeam[a]);
+    const teamBars = teamRank.map(t=>{
+      const col = LUN.TEAM_COLOR[t];
+      const max = Math.max(...Object.values(byTeam),1);
+      const pct = Math.round(byTeam[t]/max*100);
+      return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <span style="font-family:var(--display-alt);font-size:20px;color:var(--crema);text-transform:uppercase;width:80px">${t}</span>
+        <div style="flex:1;height:22px;background:rgba(255,255,255,.1);border-radius:12px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${col};border-radius:12px;transition:width .8s"></div>
+        </div>
+        <span style="font-family:var(--display-alt);font-size:22px;color:${col};width:52px;text-align:right">${byTeam[t]}</span>
+      </div>`;
+    }).join('');
+
+    $scene.innerHTML =
+      sparkle()+cut('moth',1740,110,82,0,2)+cut('compass',60,182,106,-12,2)+
+      `<div class="zone" style="left:0;top:36px;width:1920px;text-align:center">
+         <div style="font-family:var(--mono);letter-spacing:.5em;color:var(--ambar);text-transform:uppercase;font-size:20px">✦ clasificación general ✦</div>
+         <div style="font-family:var(--display);font-size:100px;color:var(--crema);line-height:.84;text-transform:uppercase;text-shadow:0 5px 0 rgba(0,0,0,.5),0 18px 36px rgba(0,0,0,.6);margin-top:8px">VAN <em style="color:var(--rosa-fuerte)">GANANDO</em></div>
+       </div>
+       <div class="zone" style="left:190px;top:260px;width:820px;display:flex;gap:22px;align-items:flex-end;justify-content:center">
+         ${podium}
+       </div>
+       <div class="zone" style="left:190px;top:710px;width:820px;background:rgba(14,10,6,.7);border-radius:8px;padding:8px 0">
+         ${restRows||''}
+       </div>
+       <div class="zone" style="left:1100px;top:260px;width:740px">
+         <div class="rank-hd" style="position:relative;margin-bottom:22px">POR EQUIPOS <small>puntos totales</small></div>
+         ${teamBars}
+       </div>`;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ESCENA: AWARDS — entrega de premios / gran final
+     ═══════════════════════════════════════════════════════════ */
+  function renderAwards(){
+    const ps = players().slice().sort((a,b)=>(b.points||0)-(a.points||0));
+    const champion = ps[0];
+    const CONFETTI_COLS = ['#ff4f93','#e5893a','#aec53a','#c98cf2','#e8be3e','#3a86ff','#fff'];
+    let confetti = '';
+    for(let i=0;i<46;i++){
+      const x=(LUN.rand('cx'+i)*1900).toFixed(0);
+      const y=(LUN.rand('cy'+i)*1080).toFixed(0);
+      const r=(LUN.rand('cr'+i)*360).toFixed(0);
+      const s=(8+LUN.rand('cs'+i)*18).toFixed(0);
+      const col=CONFETTI_COLS[i%CONFETTI_COLS.length];
+      const shape = LUN.rand('csh'+i)>.5
+        ? `<div style="position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${col};transform:rotate(${r}deg);opacity:.8;border-radius:2px"></div>`
+        : `<div style="position:absolute;left:${x}px;top:${y}px;width:${Math.round(s*.6)}px;height:${s*1.6}px;background:${col};transform:rotate(${r}deg);opacity:.7;border-radius:1px"></div>`;
+      confetti += shape;
+    }
+    const col = champion ? LUN.TEAM_COLOR[champion.team]||'#888' : 'var(--rosa-fuerte)';
+    $scene.innerHTML =
+      `<div style="position:absolute;inset:0;z-index:1">${confetti}</div>` +
+      sparkle() +
+      `<div class="zone" style="left:0;top:0;width:1920px;height:1080px;display:grid;place-content:center;text-align:center;z-index:5">
+         <div style="font-family:var(--mono);letter-spacing:.6em;color:var(--ambar);text-transform:uppercase;font-size:22px">✦ el ganador de la noche ✦</div>
+         <div style="font-size:120px;margin:14px 0">🏆</div>
+         ${champion?`
+         <div style="font-family:var(--display);font-size:170px;line-height:.78;text-transform:uppercase;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.4),0 0 60px ${col},0 26px 52px rgba(0,0,0,.7)">${LUN.esc(champion.name||'?')}</div>
+         <div style="font-family:var(--mono);font-size:26px;color:var(--crema-2);margin-top:22px;letter-spacing:.3em">${champion.points||0} PUNTOS · ${(champion.team||'').toUpperCase()}</div>
+         `:`<div style="font-family:var(--display-alt);font-size:60px;color:var(--crema-2)">nadie tiene puntos aún</div>`}
+         <div style="font-family:var(--hand);font-size:46px;color:var(--rosa-fuerte);margin-top:36px;transform:rotate(-2deg);filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))">promoción 2022 – 2026 ✦</div>
+       </div>`;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ESCENA: SHOWCASE — pantalla final / cierre
+     ═══════════════════════════════════════════════════════════ */
+  function renderShowcase(){
+    const ps = players().slice().sort((a,b)=>(b.points||0)-(a.points||0));
+    const allNames = ps.map((p,i)=>`<span class="plabel label anim-pop" style="animation-delay:${(i*.06).toFixed(2)}s;--rot:${LUN.rot('sc'+p.name,4)};${p.team?`border-bottom:4px solid ${LUN.TEAM_COLOR[p.team]}`:''};">${LUN.esc(p.name||'?')}</span>`).join('');
+    $scene.innerHTML =
+      sparkle()+cut('dark-rose',-12,820,310,-9,2)+cut('skeleton-key',1700,150,148,18,2)+cut('moth',960,150,90,0,2)+extra('moon.png',1490,560,140,-6,1,'backdrop')+
+      `<div class="zone" style="left:0;top:0;width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:5">
+         <div style="font-family:var(--mono);letter-spacing:.5em;color:var(--ambar);text-transform:uppercase;font-size:20px;margin-bottom:16px">✦ gracias por esta noche ✦</div>
+         <div style="font-family:var(--display);font-size:150px;line-height:.78;text-transform:uppercase;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.5),0 0 50px rgba(255,79,147,.4),0 22px 44px rgba(0,0,0,.7)">LA ÚLTIMA<br><em style="color:var(--rosa-fuerte)">NOCHE</em></div>
+         <div style="font-family:var(--hand);font-size:36px;color:var(--crema-2);margin:28px 0 10px">promoción 2022 – 2026</div>
+         <div style="margin-top:18px;max-width:1400px;text-align:center">${allNames}</div>
+       </div>`;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MAPA DE ESCENAS — conectar todas
+     ═══════════════════════════════════════════════════════════ */
+  const SCENES = {
+    standby:     renderStandby,
+    voting:      renderVoting,
+    loading:     renderLoading,
+    lobby:       renderLobby,
+    team_reveal: renderTeamReveal,
+    gameintro:   renderGameIntro,
+    game:        renderGameIntro,
+    results:     renderResults,
+    ranking:     renderRanking,
+    awards:      renderAwards,
+    showcase:    renderShowcase,
+  };
+
+  /* ═══════════════════════════════════════════════════════════
+     WEBSOCKET — fuente de datos principal
+     ═══════════════════════════════════════════════════════════ */
+  const ws = LUN.createWS({
+    onOpen(socket){
+      socket.send(JSON.stringify({ type:'role', role:'tv' }));
+      console.log('[LUN TV] WS conectado');
+    },
+    onMessage(msg){
+      if(msg.type === 'state'){
+        state.ev = msg.data;
+        render();
+      } else if(msg.type === 'stroke'){
+        // reenviar trazo al canvas de pintamonas si está en pantalla
+        if(typeof handleStroke === 'function') handleStroke(msg.data);
+      } else if(msg.type === 'canvas_clear'){
+        if(typeof handleCanvasClear === 'function') handleCanvasClear();
+      } else if(msg.type === 'word_guessed'){
+        if(typeof handleWordGuessed === 'function') handleWordGuessed(msg);
+      } else if(msg.type === 'impostor_reveal'){
+        if(typeof handleImpostorReveal === 'function') handleImpostorReveal(msg);
+      }
+    },
+    onClose(){ console.log('[LUN TV] WS desconectado, reconectando…'); },
+  });
+
+  /* Polling REST de respaldo (para música y fotos que el server.js ya expone) */
+  LUN.poll('/api/spotify/status', d=>{ state.sp=d; render(); }, 8000);
+
+  /* Reloj */
+  setInterval(()=>{ const t=document.getElementById('clock-time'); if(t) t.textContent=LUN.hhmm(); }, 15000);
+
+  /* Luces de guirnalda */
+  LUN.buildStringLights(document.querySelector('.string-lights'));
+
+  /* Arrancar */
+  render();
+  </script>
+</body>
+</html>

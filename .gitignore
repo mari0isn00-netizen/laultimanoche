@@ -1,0 +1,55 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+.output
+.vinxi
+.tanstack/**
+.nitro
+*.local
+
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Secretos / despliegue
+.env
+.env.*
+!.env.example
+.vercel/
+.data/
+
+# Backups y zips locales (no subir al repo)
+*.zip
+BACKUP_*
+QA_FINAL_*
+ULTIMO_EXAMEN_FINAL_*
+qa.log
+qa2.log
+qa3.log
+qa3b.log
+server-dev.log
+server-test.log
+*.pid
+
+# Agentes / herramientas locales
+.claude/

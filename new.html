@@ -1,0 +1,2443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Última Noche — TV</title>
+<link rel="preload" href="/fonts/rocket-pop.otf" as="font" type="font/otf" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Permanent+Marker&family=Caveat:wght@600;700&family=Anton&family=Archivo+Black&family=Bowlby+One&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/collage.css?v=v08-rocket-vars-20260607">
+<style>
+  #scene{ position:absolute; inset:0; z-index:3 }
+  .tv-fs{ position:fixed; right:22px; top:18px; z-index:1000; border:1px solid rgba(236,215,175,.32);
+    background:rgba(14,11,8,.62); color:var(--crema); border-radius:8px; padding:10px 14px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    backdrop-filter:blur(8px); box-shadow:var(--sh-2); opacity:.46; transition:opacity .2s, transform .2s }
+  .tv-fs:hover{ opacity:1; transform:translateY(-1px) }
+  .tv-fs.is-hidden{ opacity:0; pointer-events:none }
+  .tv-announcement{ position:absolute; left:50%; bottom:48px; z-index:80; min-width:520px; max-width:1180px;
+    transform:translateX(-50%) rotate(-1deg) translateY(130px); padding:18px 32px; text-align:center;
+    font-family:var(--display-alt); font-size:42px; line-height:.95; text-transform:uppercase;
+    color:#fff; background:var(--rosa-fuerte); border:5px solid #fff; box-shadow:var(--sh-3);
+    opacity:0; transition:opacity .22s ease, transform .32s cubic-bezier(.2,.9,.3,1.1) }
+  .tv-announcement.show{ opacity:.96; transform:translateX(-50%) rotate(-1deg) translateY(0) }
+  .tv-root.tv-live .channel-bug{ opacity:.72 }
+  .tv-root.tv-poll .channel-bug{ opacity:.42 }
+  .zone{ position:absolute; z-index:5 }
+  .asset-cut{ position:absolute; pointer-events:none; transform:rotate(var(--rot,0deg)); z-index:var(--z,2);
+    filter:drop-shadow(0 18px 20px rgba(0,0,0,.58)) drop-shadow(0 4px 5px rgba(0,0,0,.45)) }
+  .asset-cut img{ width:100%; height:auto; display:block }
+  .asset-cut.soft{ opacity:.36; mix-blend-mode:screen; filter:drop-shadow(0 0 18px rgba(229,139,88,.12)) }
+  .asset-cut.dim{ opacity:.28; filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) saturate(.8) }
+  .asset-cut.card{ opacity:.5; filter:drop-shadow(0 15px 17px rgba(0,0,0,.62)) saturate(.86) sepia(.04) }
+  .asset-cut.backdrop{ opacity:.18; mix-blend-mode:screen; filter:blur(.2px) drop-shadow(0 0 24px rgba(201,140,242,.1)) }
+  .scene-sparkle{ position:absolute; inset:0; pointer-events:none; z-index:1;
+    background:
+      radial-gradient(circle at 16% 30%, rgba(255,236,190,.18) 0 1px, transparent 2px),
+      radial-gradient(circle at 76% 20%, rgba(201,140,242,.16) 0 1px, transparent 2px),
+      radial-gradient(circle at 88% 72%, rgba(229,139,88,.14) 0 1px, transparent 2px);
+    opacity:.24 }
+  .sec-h{ font-family:var(--display-alt); text-transform:uppercase; color:var(--crema); letter-spacing:.5px;
+    font-size:32px; margin:0 0 14px; transform:rotate(-1deg); text-shadow:0 3px 0 rgba(0,0,0,.4) }
+
+  /* ---- HERO: logo original Rocket Pop ---- */
+  .brand{ left:70px; top:56px; width:1180px }
+  .brand .kicker{ font-family:var(--mono); letter-spacing:.42em; color:var(--ambar); font-size:20px; text-transform:uppercase }
+  .brand .t1{ font-family:"Rocket Pop",var(--display); font-synthesis:none; font-weight:400; font-style:normal;
+    color:var(--crema); font-size:150px; line-height:.8; letter-spacing:0; text-transform:uppercase;
+    text-shadow:0 6px 0 rgba(0,0,0,.5), 0 20px 38px rgba(0,0,0,.65); margin:10px 0 0 }
+  .brand .t1 em{ font-style:normal; color:var(--rosa-fuerte); text-shadow:0 6px 0 rgba(0,0,0,.5), 0 0 42px rgba(255,79,147,.5) }
+
+  /* ---- reloj (Anton, encaja dentro del cuadro) ---- */
+  .clock{ width:262px }
+  .clock .t{ font-family:var(--display-alt); font-size:76px; line-height:1; color:var(--ink); margin:2px 0 0 }
+  .clock .d{ font-family:var(--mono); font-size:18px; color:var(--ink-soft); text-transform:capitalize; margin-top:4px }
+
+  /* ---- ahora suena ---- */
+  .np{ width:600px; display:flex; gap:18px }
+  .np .cover{ width:128px; height:128px; flex:0 0 128px; object-fit:cover; border:6px solid #fff; box-shadow:var(--sh-2); background:#cabfa9 }
+  .np .title{ font-family:var(--display); font-size:38px; line-height:.92; text-transform:uppercase; color:var(--ink) }
+  .np .artist{ font-family:var(--mono); font-size:20px; color:var(--ink-soft); margin-top:6px }
+  .np .by{ font-family:var(--hand); font-size:25px; color:var(--rojo-sucio); margin-top:10px }
+  .np .pulse{ width:12px; height:12px; border-radius:50%; background:var(--verde-acido); box-shadow:0 0 0 0 rgba(174,197,58,.6); animation:pulse 1.6s infinite }
+  @keyframes pulse{ 70%{ box-shadow:0 0 0 13px rgba(174,197,58,0) } 100%{ box-shadow:0 0 0 0 rgba(174,197,58,0) } }
+
+  /* ---- participantes ---- */
+  .plabel{ display:inline-block; margin:6px 9px 6px 0; font-size:18px }
+  .count{ font-family:var(--display-alt); font-size:78px; color:var(--crema); line-height:.8; text-shadow:0 4px 0 rgba(0,0,0,.4) }
+  .count em{ font-style:normal; font-size:38px; color:var(--ambar) }
+  .count-cap{ font-family:var(--mono); text-transform:uppercase; letter-spacing:.2em; font-size:15px; color:var(--crema-2); margin-left:10px }
+
+  /* ---- VAN GANANDO (por persona) ---- */
+  .rank h3{ font-family:var(--display-alt); font-size:40px; color:var(--crema); transform:rotate(-1.5deg); margin:0 0 6px;
+    text-transform:uppercase; text-shadow:0 4px 0 rgba(0,0,0,.45) }
+  .rank .h3-sub{ font-family:var(--mono); font-size:14px; letter-spacing:.22em; color:var(--crema-2); text-transform:uppercase; margin:0 0 16px }
+  .rank-row{ display:flex; align-items:center; gap:12px; background:var(--blanco-roto); padding:10px 16px; margin-bottom:10px;
+    box-shadow:var(--sh-2); position:relative; background-image:var(--paper-tex); background-blend-mode:multiply }
+  .rank-row.lead{ padding:14px 16px; background:var(--crema) }
+  .rank-row .pos{ font-family:var(--display-alt); font-size:26px; color:var(--ink-soft); width:32px; text-align:center }
+  .rank-row .dot{ width:18px; height:18px; border-radius:50%; background:var(--team,#999); box-shadow:inset 0 0 0 2px #fff }
+  .rank-row .nm{ font-family:var(--display-alt); font-size:27px; text-transform:uppercase; color:var(--ink); letter-spacing:.4px }
+  .rank-row.lead .nm{ font-size:33px }
+  .rank-row .pts{ margin-left:auto; font-family:var(--display-alt); font-size:34px; color:var(--ink) }
+  .rank-row.lead .pts{ font-size:46px; color:var(--rojo-sucio) }
+  .rank-row .star{ position:absolute; right:-14px; top:-18px; font-size:34px; transform:rotate(12deg); filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) }
+
+  /* ---- siguiente (otra fuente: serif) ---- */
+  .next-t{ font-family:var(--serif); font-style:italic; font-size:42px; color:var(--ink); margin-top:4px; line-height:1 }
+
+  /* ===== STANDBY físico (la información vive SOBRE objetos, sin cajas) ===== */
+  .tag-time{ position:absolute; background:var(--papel); padding:10px 18px 12px; box-shadow:var(--sh-2); transform:rotate(var(--rot,5deg));
+    background-image:var(--paper-tex); background-blend-mode:multiply; z-index:7 }
+  .tag-time::before{ content:""; position:absolute; top:12px; left:-8px; width:13px; height:13px; border-radius:50%; background:var(--oscuro-2); box-shadow:inset 0 0 0 3px var(--papel) }
+  .tag-time .t{ font-family:var(--display-alt); font-size:58px; line-height:.86; color:var(--ink); letter-spacing:1px }
+  .tag-time .d{ font-family:var(--hand); font-size:19px; color:var(--ink-soft); margin-top:2px }
+  .np-cover{ position:absolute; width:150px; background:var(--blanco-roto); padding:9px 9px 30px; box-shadow:var(--sh-3); transform:rotate(var(--rot,4deg)); z-index:8 }
+  .np-cover img{ width:100%; height:132px; object-fit:cover; background:#cabfa9; display:block }
+  .np-cover .cap{ position:absolute; left:0; right:0; bottom:7px; text-align:center; font-family:var(--hand); font-size:17px; color:var(--ink-soft) }
+  .np-strip{ position:absolute; background:var(--crema); color:var(--ink); padding:12px 18px; box-shadow:var(--sh-2); transform:rotate(var(--rot,-2deg));
+    background-image:var(--paper-tex); background-blend-mode:multiply; z-index:7; max-width:430px }
+  .np-strip .tt{ font-family:var(--display-alt); font-size:30px; text-transform:uppercase; line-height:.95 }
+  .np-strip .ar{ font-family:var(--mono); font-size:18px; color:var(--ink-soft); margin-top:3px }
+  .rank-hd{ position:absolute; font-family:var(--display-alt); font-size:40px; color:var(--crema); text-transform:uppercase; transform:rotate(-2deg);
+    text-shadow:0 4px 0 rgba(0,0,0,.45); z-index:10 }
+  .rank-hd small{ display:block; font-family:var(--mono); font-size:14px; letter-spacing:.2em; color:var(--crema-2); margin-top:2px }
+  .rank-pol{ position:absolute; width:150px; background:var(--blanco-roto); padding:9px 9px 34px; box-shadow:var(--sh-3); transform:rotate(var(--rot,0deg)) }
+  .rank-pol .sw{ height:120px; display:grid; place-items:center; position:relative }
+  .rank-pol .sw .p{ font-family:var(--display-alt); font-size:60px; color:rgba(255,255,255,.92); text-shadow:0 3px 6px rgba(0,0,0,.5) }
+  .rank-pol .nm{ position:absolute; left:0; right:0; bottom:8px; text-align:center; font-family:var(--hand); font-size:23px; color:var(--ink) }
+  .rank-pol .pts{ position:absolute; top:-16px; right:-16px; width:54px; height:54px; border-radius:50%; background:var(--amarillo); border:3px solid #fff;
+    display:grid; place-items:center; font-family:var(--display-alt); font-size:23px; color:var(--ink); box-shadow:var(--sh-2); transform:rotate(9deg) }
+  .rank-pol.lead{ width:214px } .rank-pol.lead .sw{ height:176px } .rank-pol.lead .sw .p{ font-size:96px }
+  .rank-pol.lead .nm{ font-size:30px } .rank-pol.lead .pts{ width:78px; height:78px; font-size:34px; background:var(--rosa-fuerte); color:#fff; border-width:4px }
+  .ptag{ display:inline-block; background:var(--papel); color:var(--ink); padding:6px 13px; margin:5px 7px 5px 0; font-family:var(--mono); font-size:18px;
+    box-shadow:var(--sh-1); transform:rotate(var(--rot,-2deg)); border-left:5px solid var(--team,#999); background-image:var(--paper-tex); background-blend-mode:multiply }
+  .count-stk{ position:absolute; width:118px; height:118px; border-radius:50%; background:var(--rosa-fuerte); border:5px solid #fff; box-shadow:var(--sh-3);
+    display:grid; place-content:center; text-align:center; transform:rotate(var(--rot,-6deg)); z-index:9 }
+  .count-stk b{ font-family:var(--display-alt); font-size:46px; color:#fff; line-height:.8 }
+  .count-stk span{ font-family:var(--mono); font-size:11px; color:#fff; letter-spacing:.08em; margin-top:3px }
+
+  /* ---- disco girando (ahora suena) — pieza cálida y bonita ---- */
+  .vinyl-wrap{ position:absolute; width:330px; height:330px; z-index:5 }
+  .glow-pool{ position:absolute; border-radius:50%; background:radial-gradient(circle, rgba(229,139,88,.34), rgba(229,139,88,0) 70%); z-index:0 }
+  .vinyl{ position:absolute; inset:0; border-radius:50%; z-index:2; animation:spin 6s linear infinite;
+    background:
+      repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.045) 0 1px, transparent 1px 5px),
+      radial-gradient(circle at 50% 50%, #2a2a2f 0 30%, #0c0c0f 31%, #141417 60%, #060608 100%);
+    box-shadow:0 26px 60px rgba(0,0,0,.65), inset 0 0 34px rgba(0,0,0,.7), inset 0 0 0 2px rgba(255,255,255,.05) }
+  .vinyl .label{ position:absolute; inset:32%; border-radius:50%; overflow:hidden; background:var(--ambar); box-shadow:0 0 0 5px rgba(0,0,0,.45) }
+  .vinyl .label img{ width:100%; height:100%; object-fit:cover; display:block }
+  .vinyl-shine{ position:absolute; inset:0; border-radius:50%; z-index:3; pointer-events:none;
+    background:linear-gradient(125deg, transparent 42%, rgba(255,255,255,.10) 49%, transparent 56%) }
+  .vinyl-hole{ position:absolute; left:50%; top:50%; width:13px; height:13px; border-radius:50%; background:#060608; transform:translate(-50%,-50%); z-index:4; box-shadow:0 0 0 3px rgba(255,255,255,.06) }
+  @keyframes spin{ to{ transform:rotate(360deg) } }
+  .np-song{ position:absolute; z-index:6 }
+  .np-song .kick{ font-family:var(--mono); letter-spacing:.34em; text-transform:uppercase; color:var(--ambar); font-size:16px; margin-bottom:10px; display:flex; align-items:center; gap:9px }
+  .np-song .pulse{ width:11px; height:11px; border-radius:50%; background:var(--verde-acido); box-shadow:0 0 0 0 rgba(174,197,58,.6); animation:pulse 1.6s infinite; display:inline-block }
+  .np-song .tt{ font-family:var(--display-alt); font-size:48px; text-transform:uppercase; color:var(--crema); line-height:.95; text-shadow:0 3px 0 rgba(0,0,0,.4) }
+  .np-song .ar{ font-family:var(--mono); font-size:23px; color:var(--crema-2); margin-top:8px }
+  .np-song .by{ font-family:var(--hand); font-size:26px; color:var(--ambar); margin-top:12px }
+
+  /* ---- VOTING ---- */
+  .vote-card{ position:absolute; top:0; background:var(--papel); color:var(--ink); padding:26px 22px 20px; box-shadow:var(--sh-3);
+    transform:rotate(var(--rot,0deg)); border-top:12px solid var(--acc); background-image:var(--paper-tex); background-blend-mode:multiply; text-align:center }
+  .vote-card.glow{ box-shadow:0 0 0 4px var(--acc), 0 0 46px 10px color-mix(in srgb, var(--acc) 55%, transparent), var(--sh-3); z-index:8 }
+  .vc-name{ font-family:var(--display-alt); font-size:46px; text-transform:uppercase; margin:8px 0 18px; line-height:.92 }
+  .vc-dots{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; min-height:30px; margin-bottom:16px }
+  .vdot{ width:22px; height:22px; border-radius:50%; border:3px solid #fff; box-shadow:var(--sh-1); display:inline-block }
+  .vc-none{ font-family:var(--mono); font-size:16px; color:var(--ink-soft); opacity:.7 }
+  .vc-bar{ height:16px; background:rgba(0,0,0,.14); border-radius:10px; overflow:hidden; margin-bottom:10px }
+  .vc-bar span{ display:block; height:100% }
+  .vc-count{ font-family:var(--mono); font-size:18px; color:var(--ink-soft) }
+  .vc-count b{ font-family:var(--display-alt); font-size:30px; color:var(--ink) }
+  .va-gana{ position:absolute; top:-24px; right:-16px; background:var(--rosa-fuerte); color:#fff; font-family:var(--display-alt);
+    font-size:22px; padding:7px 15px; transform:rotate(8deg); box-shadow:var(--sh-2); text-transform:uppercase; letter-spacing:1px }
+  .vc-tape{ position:absolute; top:-14px; left:50%; width:120px; height:30px; transform:translateX(-50%) rotate(-3deg);
+    background:linear-gradient(135deg,rgba(228,212,166,.6),rgba(198,180,135,.42)); mix-blend-mode:multiply }
+
+  /* ---- LOADING / TELETRANSPORTE ---- */
+  .warp{ position:absolute; inset:-20%; z-index:1; pointer-events:none; opacity:.45;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 5deg, rgba(255,255,255,.06) 5deg 6deg);
+    animation:warp 1.1s linear infinite }
+  @keyframes warp{ to{ transform:scale(1.7) rotate(7deg) } }
+  .load-kick{ font-family:var(--mono); letter-spacing:.42em; text-transform:uppercase; color:var(--ambar); font-size:24px }
+  .load-game{ font-family:var(--display-chrome); font-size:150px; line-height:.88; text-transform:uppercase; margin:14px 0;
+    text-shadow:0 6px 0 rgba(0,0,0,.5), 0 0 55px currentColor }
+  .load-bar{ width:620px; height:18px; background:rgba(255,255,255,.12); border-radius:12px; margin:8px auto; overflow:hidden }
+  .load-bar span{ display:block; height:100%; width:0; border-radius:12px; animation:loadfill 2.6s ease-in-out forwards }
+  @keyframes loadfill{ 0%{width:0} 100%{width:100%} }
+  .load-sub{ font-family:var(--hand); font-size:34px; color:var(--crema); margin-top:12px }
+
+  /* ---- GAME INTRO (épico, zoom) ---- */
+  @keyframes zoomin{ from{ transform:scale(.82); opacity:0 } to{ transform:scale(1); opacity:1 } }
+  .anim-zoom{ animation:zoomin .6s cubic-bezier(.2,.9,.3,1.1) both }
+  .gi{ position:absolute; inset:0; display:grid; place-content:center; text-align:center; z-index:5 }
+  .gi-kick{ font-family:var(--mono); letter-spacing:.5em; text-transform:uppercase; color:var(--ambar); font-size:24px }
+  .gi-title{ font-family:var(--display-chrome); font-size:172px; line-height:.84; text-transform:uppercase; margin:10px 0 6px; color:var(--crema) }
+  .gi-tag{ font-family:var(--serif); font-style:italic; font-size:40px; color:var(--crema-2); margin-bottom:28px }
+  .gi-how{ display:inline-block; max-width:1040px; font-family:var(--sans); font-size:30px; color:var(--ink); padding:22px 32px }
+  .gi-roles{ display:flex; gap:40px; justify-content:center; margin-top:30px }
+  .gi-role{ background:#171a22; color:var(--crema); padding:16px 28px; box-shadow:var(--sh-2); min-width:300px }
+  .gi-role .v{ font-family:var(--display-alt); font-size:30px; text-transform:uppercase; margin-top:6px }
+  .gi-stamp{ position:absolute; bottom:78px; left:50%; transform:translateX(-50%) rotate(-4deg); color:var(--rojo);
+    border:6px solid var(--rojo); padding:10px 28px; font-family:var(--display-alt); font-size:42px; letter-spacing:3px; text-transform:uppercase; opacity:.92 }
+
+  /* ---- placeholders ---- */
+  .ph-scene{ position:absolute; inset:0; display:grid; place-items:center }
+  .ph-card{ text-align:center; max-width:1040px; padding:60px 76px }
+  .ph-card .nm{ font-family:var(--display); font-size:120px; color:var(--ink); line-height:.84; text-transform:uppercase }
+  .ph-card .sub{ font-family:var(--serif); font-style:italic; font-size:26px; color:var(--ink-soft); margin-top:22px }
+  .ph-stamp{ position:absolute; top:46px; right:90px; color:var(--rojo); border:5px solid var(--rojo); padding:10px 18px;
+    font-family:var(--display-alt); font-size:30px; letter-spacing:3px; transform:rotate(-9deg); opacity:.82; border-radius:6px }
+
+  /* ===== RESULTS ===== */
+  .res-wrap{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center }
+  .res-kick{ font-family:var(--mono); letter-spacing:.48em; color:var(--ambar); font-size:20px; text-transform:uppercase; margin-bottom:14px }
+  .res-game{ font-family:var(--display-chrome); font-size:110px; line-height:.86; text-transform:uppercase; margin:0; color:var(--crema); text-shadow:0 5px 0 rgba(0,0,0,.5),0 0 50px currentColor }
+  .res-board{ width:980px; margin-top:34px; display:flex; flex-direction:column; gap:8px }
+  .res-pods{ display:flex; justify-content:center; align-items:flex-end; gap:36px }
+  .res-pod{ position:relative; width:196px; background:var(--papel); padding:14px 14px 36px; box-shadow:var(--sh-3);
+    transform:rotate(var(--rot,0deg)); background-image:var(--paper-tex); background-blend-mode:multiply }
+  .res-medal{ font-size:26px; text-align:center; margin-bottom:4px }
+  .res-av{ width:68px; height:68px; border-radius:50%; margin:0 auto 8px; display:grid; place-items:center;
+    font-family:var(--display-alt); font-size:30px; color:#fff; box-shadow:var(--sh-2); text-transform:uppercase }
+  .res-name{ font-family:var(--display-alt); font-size:24px; color:var(--ink); text-align:center; text-transform:uppercase; line-height:1 }
+  .res-delta{ font-family:var(--mono); font-size:14px; text-align:center; margin-top:5px }
+  .res-delta.pos{ color:#2a7a3e } .res-delta.neg{ color:var(--rojo) }
+  .res-total{ font-family:var(--hand); font-size:21px; color:var(--ink-soft); text-align:center }
+  .res-rows{ display:flex; flex-direction:column; gap:7px }
+  .res-row{ display:flex; align-items:center; gap:14px; background:rgba(255,255,255,.07); padding:9px 16px }
+  .res-row .pos{ font-family:var(--display-alt); font-size:22px; color:var(--crema-2); width:34px }
+  .res-row .name{ font-family:var(--display-alt); font-size:28px; text-transform:uppercase; color:var(--crema); flex:1; text-align:left }
+  .res-row .delta{ font-family:var(--mono); font-size:19px; color:var(--verde-acido); width:90px; text-align:right }
+  .res-row .total{ font-family:var(--display-alt); font-size:28px; color:var(--rosa-fuerte); width:90px; text-align:right }
+  .res-r-pos{ font-family:var(--display-alt); font-size:22px; color:var(--crema-2); width:30px; text-align:center }
+  .res-r-dot{ width:13px; height:13px; border-radius:50%; flex:0 0 13px }
+  .res-r-nm{ font-family:var(--display-alt); font-size:26px; text-transform:uppercase; color:var(--crema); flex:1 }
+  .res-r-d{ font-family:var(--mono); font-size:18px; width:80px; text-align:right }
+  .res-r-d.pos{ color:var(--verde-acido) } .res-r-d.neg{ color:var(--rojo) }
+  .res-r-pts{ font-family:var(--display-alt); font-size:28px; color:var(--crema); width:76px; text-align:right }
+
+  /* ===== RANKING ===== */
+  .rk-wrap{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center }
+  .rk-title{ font-family:var(--display); font-size:130px; color:var(--crema); text-transform:uppercase; line-height:.82;
+    text-shadow:0 6px 0 rgba(0,0,0,.5),0 18px 36px rgba(0,0,0,.6); text-align:center; margin-bottom:6px }
+  .rk-title em{ font-style:normal; color:var(--rosa-fuerte) }
+  .rk-sub{ font-family:var(--mono); letter-spacing:.44em; color:var(--ambar); font-size:16px; text-transform:uppercase; margin-bottom:38px }
+  .rk-pods{ display:flex; align-items:flex-end; gap:28px; margin-bottom:40px }
+  .rk-pod{ position:relative; text-align:center }
+  .rk-pod .pl{ background:var(--papel); padding:12px 14px 36px; box-shadow:var(--sh-3); transform:rotate(var(--rot,0deg));
+    background-image:var(--paper-tex); background-blend-mode:multiply }
+  .rk-pod.first .pl{ padding:18px 22px 46px }
+  .rk-pod .av{ width:60px; height:60px; border-radius:50%; margin:0 auto 6px; display:grid; place-items:center;
+    font-family:var(--display-alt); font-size:26px; color:#fff; box-shadow:var(--sh-2) }
+  .rk-pod.first .av{ width:86px; height:86px; font-size:36px }
+  .rk-pod .nm{ font-family:var(--display-alt); font-size:22px; text-transform:uppercase; color:var(--ink); line-height:1 }
+  .rk-pod.first .nm{ font-size:30px }
+  .rk-pod .pt{ font-family:var(--display-alt); font-size:20px; color:var(--ink-soft) }
+  .rk-pod.first .pt{ font-size:26px; color:var(--rojo-sucio) }
+  .rk-pod .crown{ font-size:28px; margin-bottom:4px }
+  .rk-list{ display:flex; flex-direction:column; gap:7px; width:900px }
+  .rk-row{ display:flex; align-items:center; gap:14px; background:rgba(255,255,255,.06); padding:9px 18px }
+  .rk-row .n{ font-family:var(--display-alt); font-size:22px; color:var(--crema-2); width:38px; text-align:center }
+  .rk-row .dot{ width:13px; height:13px; border-radius:50%; flex:0 0 13px }
+  .rk-row .nm{ font-family:var(--display-alt); font-size:26px; text-transform:uppercase; color:var(--crema); flex:1 }
+  .rk-row .pt{ font-family:var(--display-alt); font-size:28px; color:var(--rosa-fuerte) }
+
+  /* ===== AWARDS (podio final) ===== */
+  .aw-confetti{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1 }
+  .aw-confetti-piece{ position:absolute; animation:aw-fall var(--dur,3s) ease-in forwards }
+  @keyframes aw-fall{ from{transform:translateY(-60px) rotate(0deg);opacity:1} to{transform:translateY(1140px) rotate(720deg);opacity:0} }
+  .aw-center{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px }
+  .aw-kick{ font-family:var(--mono); letter-spacing:.5em; color:var(--ambar); font-size:20px; text-transform:uppercase }
+  .aw-title{ font-family:var(--display); font-size:110px; line-height:.82; color:var(--crema); text-transform:uppercase;
+    text-shadow:0 5px 0 rgba(0,0,0,.5),0 18px 36px rgba(0,0,0,.6); text-align:center }
+  .aw-title em{ font-style:normal; color:var(--amarillo) }
+  .aw-podium{ display:flex; align-items:flex-end; gap:0; margin-top:20px }
+  .aw-col{ display:flex; flex-direction:column; align-items:center; position:relative }
+  .aw-block{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:22px 36px 18px;
+    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.12); min-width:300px }
+  .aw-col.first .aw-block{ min-height:260px; border-color:rgba(232,190,62,.4); background:linear-gradient(180deg,rgba(232,190,62,.18),rgba(232,190,62,.06)) }
+  .aw-col.second .aw-block{ min-height:200px }
+  .aw-col.third .aw-block{ min-height:160px }
+  .aw-col .aw-av{ width:72px; height:72px; border-radius:50%; margin-bottom:12px; display:grid; place-items:center;
+    font-family:var(--display-alt); font-size:32px; color:#fff; box-shadow:var(--sh-2) }
+  .aw-col.first .aw-av{ width:100px; height:100px; font-size:44px }
+  .aw-col .aw-nm{ font-family:var(--display-alt); font-size:28px; color:var(--crema); text-transform:uppercase }
+  .aw-col.first .aw-nm{ font-size:42px; color:var(--amarillo) }
+  .aw-col .aw-pt{ font-family:var(--mono); font-size:16px; color:var(--ink-soft); margin-top:4px }
+  .aw-col.first .aw-pt{ color:var(--ambar); font-size:20px }
+  .aw-trophy{ font-size:60px; margin-bottom:12px }
+  .aw-col.first .aw-trophy{ font-size:80px }
+  .aw-medals{ display:flex; gap:20px; margin-top:28px; flex-wrap:wrap; justify-content:center }
+  .aw-medal{ background:var(--papel); padding:10px 20px 10px 14px; box-shadow:var(--sh-2); transform:rotate(var(--rot,0deg));
+    display:flex; align-items:center; gap:10px; background-image:var(--paper-tex); background-blend-mode:multiply }
+  .aw-medal .team-dot{ width:14px; height:14px; border-radius:50%; flex:0 0 14px }
+  .aw-medal .nm{ font-family:var(--display-alt); font-size:22px; text-transform:uppercase; color:var(--ink) }
+  .aw-medal .pt{ font-family:var(--mono); font-size:14px; color:var(--ink-soft) }
+
+  /* ===== SHOWCASE (fin de noche) ===== */
+  .sc-bg{ position:absolute; inset:0; background:radial-gradient(ellipse 120% 80% at 50% 30%, #1a1030 0%, #0a0618 50%, #050309 100%); z-index:0 }
+  .sc-wrap{ position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; text-align:center }
+  .sc-stars{ position:absolute; inset:0; pointer-events:none; z-index:1 }
+  .sc-center{ position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px }
+  .sc-promo{ font-family:var(--mono); letter-spacing:.44em; color:var(--violeta); font-size:18px; text-transform:uppercase }
+  .sc-title{ font-family:var(--display); font-size:150px; line-height:.8; color:#fff; text-transform:uppercase; text-align:center;
+    text-shadow:0 0 80px rgba(201,140,242,.5),0 0 30px rgba(201,140,242,.3),0 6px 0 rgba(0,0,0,.5) }
+  .sc-title em{ font-style:normal; color:var(--rosa-fuerte); text-shadow:0 0 60px rgba(255,79,147,.5) }
+  .sc-sub{ font-family:var(--hand); font-size:38px; color:rgba(255,255,255,.75); margin-top:4px }
+  .sc-msg{ font-family:var(--mono); letter-spacing:.28em; color:var(--ambar); font-size:20px; text-transform:uppercase }
+  .sc-names{ display:flex; flex-wrap:wrap; gap:12px 18px; justify-content:center; max-width:1400px; margin-top:12px }
+  .sc-name{ font-family:var(--hand); font-size:28px; color:rgba(255,255,255,.82); padding:6px 14px;
+    border-bottom:3px solid var(--team-c,rgba(255,255,255,.3)) }
+  .sc-year{ font-family:var(--display-chrome); font-size:64px; color:rgba(255,255,255,.16); letter-spacing:.1em; margin-top:12px }
+
+  /* ============================================================
+     GAME INTRO v2 — CADA JUEGO ES UN UNIVERSO
+     No menús, no tarjetas, no "tienes que hacer esto".
+     Cada intro es una secuencia temporal en 6 actos.
+     ============================================================ */
+
+  /* canal: blackout entre escenas, como cambio de TV */
+  .ch-wipe{ position:absolute; inset:0; background:#000; z-index:90; pointer-events:none;
+    animation:ch-wipe 1.05s cubic-bezier(.7,0,.3,1) forwards }
+  @keyframes ch-wipe{
+    0%  { clip-path:inset(50% 0 50% 0); opacity:1 }
+    25% { clip-path:inset(0 0 0 0); opacity:1 }
+    70% { clip-path:inset(0 0 0 0); opacity:1 }
+    100%{ clip-path:inset(50% 0 50% 0); opacity:0 }
+  }
+  .ch-static{ position:absolute; inset:0; z-index:91; pointer-events:none; opacity:.0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px);
+    mix-blend-mode:screen; animation:ch-static .35s steps(6) both }
+  @keyframes ch-static{ 0%{opacity:.8} 100%{opacity:0} }
+
+  /* stage: contenedor de cada acto */
+  .ig-stage{ position:absolute; inset:0; overflow:hidden; z-index:5 }
+  .ig-stage.is-out{ animation:ig-out .45s ease forwards }
+  .ig-stage.is-in { animation:ig-in  .45s ease both }
+  @keyframes ig-in { from{opacity:0; transform:scale(1.04)} to{opacity:1; transform:scale(1)} }
+  @keyframes ig-out{ to  {opacity:0; transform:scale(.98) } }
+
+  /* titlecard global de revelación */
+  .ig-titanic{ position:absolute; inset:0; display:grid; place-content:center; text-align:center; z-index:10 }
+  .ig-titanic .kk{ font-family:var(--mono); letter-spacing:.6em; text-transform:uppercase; font-size:22px; opacity:.85;
+    animation:ig-kk 1.2s ease both }
+  .ig-titanic .tt{ font-family:var(--display-chrome); text-transform:uppercase; font-size:220px; line-height:.82; margin:14px 0 0;
+    text-shadow:0 8px 0 rgba(0,0,0,.55), 0 0 80px currentColor;
+    animation:ig-slam .7s cubic-bezier(.15,.85,.2,1.1) both }
+  .ig-titanic .sub{ font-family:var(--serif); font-style:italic; font-size:40px; margin-top:14px; opacity:.85;
+    animation:ig-sub 1s .25s ease both; opacity:0 }
+  @keyframes ig-kk { from{letter-spacing:1.4em; opacity:0} to{letter-spacing:.6em; opacity:.85} }
+  @keyframes ig-slam{ 0%{ transform:scale(.35); filter:blur(28px); opacity:0 }
+                      60%{ transform:scale(1.1); filter:blur(0); opacity:1 }
+                      100%{transform:scale(1); filter:blur(0); opacity:1 } }
+  @keyframes ig-sub { from{opacity:0; transform:translateY(14px)} to{opacity:.85; transform:translateY(0)} }
+
+  /* countdown final */
+  .ig-cd{ position:absolute; inset:0; display:grid; place-content:center; z-index:20; background:radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,.65) 70%) }
+  .ig-cd .n{ font-family:var(--display-chrome); font-size:520px; color:#fff; line-height:1;
+    text-shadow:0 0 60px currentColor; animation:cd-pop 1s ease both }
+  @keyframes cd-pop{ 0%{transform:scale(.4); opacity:0; filter:blur(20px)}
+                     30%{transform:scale(1.08); opacity:1; filter:blur(0)}
+                     85%{transform:scale(1); opacity:1}
+                     100%{transform:scale(.9); opacity:0} }
+
+  /* —— CASO CERRADO —— expediente clasificado */
+  .ig-caso{ background:#0a0907 }
+  .ig-caso .vault{ position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(232,190,62,.08), transparent 60%),
+      linear-gradient(180deg,#0a0907,#040302);
+    color:#e8be3e; font-family:var(--mono) }
+  .ig-caso .restrict{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-family:var(--display-alt); font-size:96px; color:#ff3030; letter-spacing:10px;
+    border:8px solid #ff3030; padding:18px 40px; animation:caso-blink .55s steps(2,end) infinite }
+  @keyframes caso-blink{ 50%{opacity:.15} }
+  .ig-caso .crt{ position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 4px) }
+  .ig-caso .papers{ position:absolute; inset:0; overflow:hidden }
+  .ig-caso .pp{ position:absolute; width:380px; height:520px; background:#f1e7d0;
+    box-shadow:0 30px 60px rgba(0,0,0,.6); padding:24px; font-family:var(--mono); color:#1a140a;
+    animation:pp-fly 1.2s cubic-bezier(.25,.85,.3,1) both }
+  .ig-caso .pp::before{ content:''; position:absolute; left:24px; right:24px; top:24px; height:18px; background:#1a140a }
+  .ig-caso .pp::after{ content:''; position:absolute; left:24px; right:80px; top:60px; bottom:60px;
+    background:repeating-linear-gradient(0deg, transparent 0 14px, rgba(0,0,0,.6) 14px 16px) }
+  @keyframes pp-fly{
+    0%  { transform: translate(var(--x0,-60vw), var(--y0,-30vh)) rotate(var(--r0,-40deg)); opacity:0 }
+    20% { opacity:1 }
+    100%{ transform: translate(var(--x1,0), var(--y1,0)) rotate(var(--r1,4deg)); opacity:1 }
+  }
+  .ig-caso .folder{ position:absolute; left:50%; top:50%; width:980px; height:620px;
+    margin:-310px 0 0 -490px; background:#c69648;
+    box-shadow:0 60px 120px rgba(0,0,0,.7), inset 0 0 0 6px #8a5a1a;
+    animation:folder-drop .5s cubic-bezier(.2,1,.2,1) both;
+    transform-origin:50% 0 }
+  @keyframes folder-drop{ 0%{transform:translateY(-120vh) rotate(-4deg); opacity:0}
+                          60%{transform:translateY(20px) rotate(-1deg); opacity:1}
+                          80%{transform:translateY(-12px) rotate(.5deg)}
+                          100%{transform:translateY(0) rotate(0)} }
+  .ig-caso .folder .tab{ position:absolute; top:-34px; left:60px; background:#c69648; height:36px; width:240px;
+    border-radius:8px 8px 0 0; box-shadow:inset 0 0 0 6px #8a5a1a }
+  .ig-caso .folder .ttl{ position:absolute; left:80px; top:60px; right:80px; font-family:var(--display-alt);
+    font-size:36px; letter-spacing:8px; color:#1a0e02 }
+  .ig-caso .folder .code{ position:absolute; right:80px; top:60px; font-family:var(--mono); font-size:22px; color:#1a0e02 }
+  .ig-caso .folder .stmp{ position:absolute; right:90px; bottom:80px; border:7px solid #b6151a; color:#b6151a;
+    font-family:var(--display-alt); font-size:62px; padding:8px 22px; letter-spacing:6px; transform:rotate(-9deg);
+    animation:stamp-bang .35s .9s both; opacity:0 }
+  @keyframes stamp-bang{ from{opacity:0; transform:rotate(-9deg) scale(2.6)} to{opacity:.95; transform:rotate(-9deg) scale(1)} }
+
+  /* —— EL IMPOSTOR —— anomalía, glitch, paranoia */
+  .ig-impostor{ background:#06080c; color:#cfd6dc; font-family:var(--mono) }
+  .ig-impostor .scanmap{ position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(0deg, rgba(120,255,180,.06) 0 1px, transparent 1px 6px),
+      radial-gradient(ellipse at 50% 50%, rgba(80,255,160,.05), transparent 60%);
+  }
+  .ig-impostor .crthor{ position:absolute; left:0; right:0; height:2px; background:rgba(180,255,210,.5);
+    box-shadow:0 0 18px rgba(120,255,180,.6); animation:imp-scan 1.6s linear infinite; top:0 }
+  @keyframes imp-scan{ from{top:-2%} to{top:102%} }
+  .ig-impostor .roster{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:780px; padding:24px 32px; background:rgba(0,0,0,.4); border:1px solid rgba(120,255,180,.25); }
+  .ig-impostor .roster h4{ margin:0 0 16px; font-family:var(--mono); font-size:16px; letter-spacing:.4em;
+    color:#7cffba; text-transform:uppercase }
+  .ig-impostor .row{ display:flex; align-items:center; gap:16px; padding:10px 0; font-size:26px;
+    border-bottom:1px dashed rgba(120,255,180,.18); opacity:0; animation:imp-row .25s ease both }
+  .ig-impostor .row .ok{ color:#7cffba; font-size:22px; width:22px }
+  .ig-impostor .row .nm{ flex:1; font-family:var(--display-alt); letter-spacing:2px }
+  .ig-impostor .row.bad{ color:#ff5070; animation:imp-glitch .12s steps(4) infinite alternate }
+  .ig-impostor .row.bad .ok{ color:#ff5070 }
+  @keyframes imp-row{ from{opacity:0; transform:translateX(-20px)} to{opacity:1; transform:translateX(0)} }
+  @keyframes imp-glitch{
+    0%{ transform:translate(0,0); text-shadow: 2px 0 #00f, -2px 0 #f00 }
+    50%{ transform:translate(-2px,1px); text-shadow:-2px 0 #00f, 2px 0 #f00 }
+    100%{transform:translate(2px,-1px); text-shadow: 2px 0 #0f0, -2px 0 #f0f }
+  }
+  .ig-impostor .alert{ position:absolute; inset:0; background:rgba(255,40,80,.18);
+    animation:imp-alert .18s steps(4) infinite alternate; pointer-events:none }
+  @keyframes imp-alert{ to{background:rgba(255,40,80,.0)} }
+  .ig-impostor .warn{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-family:var(--display-alt); color:#ff3050; font-size:120px; letter-spacing:10px; border:8px solid #ff3050;
+    padding:18px 40px; animation:warn-pulse .35s steps(2) infinite }
+  @keyframes warn-pulse{ 50%{opacity:.2} }
+
+  /* —— CONTRABANDO —— operación táctica */
+  .ig-contra{ background:#0a1208; color:#c2e0a8; font-family:var(--mono) }
+  .ig-contra .grid{ position:absolute; inset:0;
+    background:
+      linear-gradient(rgba(160,220,120,.08) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, rgba(160,220,120,.08) 1px, transparent 1px) 0 0/40px 40px,
+      radial-gradient(ellipse at 50% 50%, rgba(80,140,60,.25), #060a05 70%);
+  }
+  .ig-contra .radar{ position:absolute; left:50%; top:50%; width:560px; height:560px; margin:-280px 0 0 -280px;
+    border-radius:50%; border:2px solid rgba(160,220,120,.25);
+    box-shadow:inset 0 0 0 60px rgba(160,220,120,.05), inset 0 0 0 200px rgba(160,220,120,.04) }
+  .ig-contra .radar::before, .ig-contra .radar::after{ content:''; position:absolute; inset:0; border-radius:50% }
+  .ig-contra .radar::before{ background:conic-gradient(from 0deg, transparent 0deg, rgba(120,220,80,.5) 30deg, transparent 60deg);
+    animation:radar-spin 2.4s linear infinite }
+  @keyframes radar-spin{ to{transform:rotate(360deg)} }
+  .ig-contra .pings{ position:absolute; inset:0 }
+  .ig-contra .ping{ position:absolute; width:14px; height:14px; border-radius:50%; background:#9dff5a;
+    box-shadow:0 0 18px #9dff5a; animation:ping-blip 1.4s ease-out infinite; opacity:0 }
+  @keyframes ping-blip{ 0%{transform:scale(.4); opacity:0} 30%{opacity:1} 100%{transform:scale(2.6); opacity:0} }
+  .ig-contra .hud{ position:absolute; top:48px; left:48px; right:48px; display:flex; justify-content:space-between;
+    font-family:var(--mono); letter-spacing:.3em; color:#9dff5a; font-size:18px; text-transform:uppercase }
+  .ig-contra .hud .red{ color:#ff5050; animation:warn-pulse .5s steps(2) infinite }
+  .ig-contra .briefing{ position:absolute; left:50%; bottom:80px; transform:translateX(-50%);
+    background:rgba(0,0,0,.55); border:1px solid #9dff5a; padding:18px 32px; min-width:680px;
+    font-family:var(--mono); color:#cfeebe; font-size:22px; letter-spacing:.18em; text-align:center }
+  .ig-contra .briefing .ttl{ font-family:var(--display-alt); font-size:34px; color:#9dff5a;
+    letter-spacing:.4em; margin-bottom:8px }
+  .ig-contra .stamp{ position:absolute; font-family:var(--display-alt); color:#ff5050; border:7px solid #ff5050;
+    padding:8px 22px; letter-spacing:5px; font-size:54px; transform:rotate(-7deg);
+    animation:stamp-bang .35s both; opacity:0 }
+
+  /* —— PLANO SECUENCIA —— set de cine */
+  .ig-plano{ background:#000; color:#fff; font-family:var(--mono) }
+  .ig-plano .black{ position:absolute; inset:0; background:#000 }
+  .ig-plano .slate{ position:absolute; left:50%; top:50%; width:780px; height:460px; margin:-230px 0 0 -390px;
+    background:#0e0e0e; border:6px solid #fff; box-shadow:0 0 60px rgba(255,255,255,.08) }
+  .ig-plano .slate .stripes{ position:absolute; top:0; left:0; right:0; height:80px;
+    background:repeating-linear-gradient(90deg,#000 0 40px,#fff 40px 80px);
+    transform-origin:left top; animation:clap-snap .35s .6s ease both; transform:rotate(-22deg) }
+  @keyframes clap-snap{ 0%{transform:rotate(-22deg)} 70%{transform:rotate(2deg)} 100%{transform:rotate(0)} }
+  .ig-plano .slate .rows{ position:absolute; top:120px; left:30px; right:30px; bottom:30px;
+    font-family:var(--mono); color:#fff; font-size:24px; letter-spacing:.3em; line-height:1.8 }
+  .ig-plano .slate .rows b{ color:#ffd34d; margin-right:18px }
+  .ig-plano .accion{ position:absolute; inset:0; display:grid; place-content:center;
+    font-family:var(--display-chrome); font-size:300px; color:#fff; letter-spacing:8px;
+    text-shadow:0 0 80px rgba(255,255,255,.5); animation:accion-pop .5s ease both }
+  @keyframes accion-pop{ from{transform:scale(.6); opacity:0; filter:blur(30px)} to{transform:scale(1); opacity:1; filter:blur(0)} }
+  .ig-plano .reel{ position:absolute; left:0; right:0; height:120px;
+    background:
+      linear-gradient(#1a1a1a,#1a1a1a) padding-box,
+      repeating-linear-gradient(90deg,#000 0 30px,transparent 30px 40px,#000 40px 70px,transparent 70px 80px);
+    background-clip:padding-box, border-box; border-top:18px solid #000; border-bottom:18px solid #000;
+    animation:reel 2s linear infinite }
+  .ig-plano .reel.top{ top:0 } .ig-plano .reel.bot{ bottom:0 }
+  @keyframes reel{ from{background-position:0 0, 0 0} to{background-position:0 0, -480px 0} }
+  .ig-plano .frames{ position:absolute; inset:120px 40px; display:grid; grid-template-columns:repeat(4,1fr); gap:18px }
+  .ig-plano .frames .pol{ background:#fff; border:8px solid #fff; box-shadow:0 20px 40px rgba(0,0,0,.7);
+    aspect-ratio:1; transform:rotate(var(--r,-3deg)); animation:pol-flash .5s both;
+    background-image:linear-gradient(135deg,#222,#777); }
+  @keyframes pol-flash{ 0%{transform:rotate(var(--r,-3deg)) scale(.4); opacity:0; filter:brightness(4)}
+                        40%{filter:brightness(1.6)}
+                        100%{transform:rotate(var(--r,-3deg)) scale(1); opacity:1; filter:brightness(1)} }
+
+  /* —— EL PINTAMONAS —— programa loco de TV */
+  .ig-pinta{ background:#fff7e8; color:#1a1408; overflow:hidden }
+  .ig-pinta .splat{ position:absolute; width:300px; height:300px; border-radius:50%;
+    filter:blur(2px); animation:splat-in .35s cubic-bezier(.2,1.6,.4,1) both }
+  @keyframes splat-in{ from{transform:scale(0) rotate(0)} 70%{transform:scale(1.15) rotate(30deg)} 100%{transform:scale(1) rotate(20deg)} }
+  .ig-pinta .doodle{ position:absolute; stroke-dasharray:1000; stroke-dashoffset:1000;
+    animation:draw 1s ease forwards }
+  @keyframes draw{ to{stroke-dashoffset:0} }
+  .ig-pinta .sticker{ position:absolute; font-size:120px; transform:rotate(var(--r,0deg)); animation:stk-pop .35s both }
+  @keyframes stk-pop{ from{transform:rotate(var(--r,0deg)) scale(0)} 70%{transform:rotate(var(--r,0deg)) scale(1.25)} 100%{transform:rotate(var(--r,0deg)) scale(1)} }
+  .ig-pinta .marker{ position:absolute; left:0; top:50%; width:120%; height:80px; background:var(--c,#ff3a8a);
+    transform:translateY(-50%) skewY(-2deg) scaleX(0); transform-origin:left center;
+    animation:marker-swipe .55s cubic-bezier(.2,.9,.3,1) both }
+  @keyframes marker-swipe{ to{transform:translateY(-50%) skewY(-2deg) scaleX(1)} }
+
+  /* —— EL MENTIROSO —— club clandestino */
+  .ig-mentir{ background:radial-gradient(ellipse at 50% 70%, #0d2916 0%, #050c08 70%, #000 100%) }
+  .ig-mentir .smoke{ position:absolute; inset:0;
+    background:radial-gradient(ellipse at 30% 80%, rgba(255,210,140,.12), transparent 50%),
+               radial-gradient(ellipse at 70% 70%, rgba(255,170,200,.08), transparent 60%);
+    animation:smk 6s ease-in-out infinite alternate }
+  @keyframes smk{ to{transform:translate(-2%, -1%) scale(1.04)} }
+  .ig-mentir .lamp{ position:absolute; left:50%; top:0; width:600px; height:1200px; margin-left:-300px;
+    background:radial-gradient(ellipse at 50% 12%, rgba(255,210,140,.35), transparent 50%); pointer-events:none }
+  .ig-mentir .table{ position:absolute; left:50%; bottom:-200px; width:1400px; height:700px; margin-left:-700px;
+    background:radial-gradient(ellipse at 50% 30%, #1b6c34, #0a3b1a 60%, #041208 100%);
+    border-radius:50%; box-shadow:inset 0 0 120px rgba(0,0,0,.7) }
+  .ig-mentir .deal{ position:absolute; left:50%; top:50%; width:140px; height:200px; margin:-100px 0 0 -70px;
+    background:linear-gradient(135deg,#8a1c1c,#3a0808); border:3px solid #f0e0a0;
+    box-shadow:0 20px 40px rgba(0,0,0,.7); transform:translate(var(--tx,0), var(--ty,0)) rotate(var(--rr,0));
+    animation:card-deal .5s cubic-bezier(.2,.9,.3,1) both;
+    background-image:radial-gradient(circle, rgba(240,224,160,.15) 2px, transparent 3px); background-size:14px 14px }
+  @keyframes card-deal{
+    from{ transform:translate(-50vw,-30vh) rotate(-220deg); opacity:0 }
+    to  { transform:translate(var(--tx,0), var(--ty,0)) rotate(var(--rr,0)); opacity:1 }
+  }
+  .ig-mentir .chips{ position:absolute; left:50%; bottom:140px; transform:translateX(-50%); display:flex; gap:-30px }
+  .ig-mentir .chip{ width:80px; height:80px; border-radius:50%; margin-left:-40px;
+    background:radial-gradient(circle at 50% 40%, var(--c,#c0392b), color-mix(in oklab,var(--c,#c0392b) 70%, #000));
+    border:6px dashed rgba(255,255,255,.25); box-shadow:0 12px 24px rgba(0,0,0,.6);
+    animation:chip-drop .4s both }
+  @keyframes chip-drop{ from{transform:translateY(-300px) rotate(20deg); opacity:0} to{transform:translateY(0); opacity:1} }
+  .ig-mentir .bluff{ position:absolute; right:120px; top:120px; font-family:var(--display-chrome); font-size:160px;
+    color:#ff3060; letter-spacing:10px; text-shadow:0 0 60px #ff3060, 0 0 120px #ff3060; transform:rotate(-8deg);
+    animation:neon-flick 1.4s steps(8) infinite }
+  @keyframes neon-flick{ 0%,90%,100%{opacity:1} 5%{opacity:.3} 12%{opacity:.9} 25%{opacity:.2} 30%{opacity:1} }
+
+  /* —— ÚLTIMO EXAMEN —— gran final, plató */
+  .ig-final{ background:radial-gradient(ellipse at 50% 30%, #1a2e6a 0%, #060a18 70%) }
+  .ig-final .stage{ position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, transparent 60%, rgba(0,0,0,.7) 100%),
+      radial-gradient(ellipse at 50% 100%, rgba(255,220,80,.4), transparent 50%) }
+  .ig-final .spot{ position:absolute; top:-300px; width:80px; height:1600px;
+    background:linear-gradient(180deg, rgba(255,235,150,.45), rgba(255,235,150,0));
+    transform-origin:top center; mix-blend-mode:screen; opacity:.0;
+    animation:spot-on .5s ease forwards }
+  @keyframes spot-on{ to{opacity:1} }
+  .ig-final .spot.s1{ left:18%; transform:rotate(8deg);  animation-delay:.0s }
+  .ig-final .spot.s2{ left:38%; transform:rotate(-4deg); animation-delay:.15s }
+  .ig-final .spot.s3{ left:58%; transform:rotate(5deg);  animation-delay:.30s }
+  .ig-final .spot.s4{ left:78%; transform:rotate(-9deg); animation-delay:.45s }
+  .ig-final .curtains{ position:absolute; inset:0; pointer-events:none; z-index:5 }
+  .ig-final .curtains::before,.ig-final .curtains::after{ content:''; position:absolute; top:0; bottom:0; width:50%;
+    background:linear-gradient(90deg,#5a0a14 0%,#8c1226 60%,#5a0a14 100%);
+    background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 18px, transparent 18px 36px);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.7); animation:curt 1s cubic-bezier(.6,0,.3,1) both }
+  .ig-final .curtains::before{ left:0;  transform-origin:left  center; animation-name:curt-l }
+  .ig-final .curtains::after{  right:0; transform-origin:right center; animation-name:curt-r }
+  @keyframes curt-l{ to{transform:translateX(-100%)} }
+  @keyframes curt-r{ to{transform:translateX(100%)} }
+  .ig-final .rosco{ position:absolute; left:50%; top:50%; width:620px; height:620px; margin:-310px 0 0 -310px;
+    border-radius:50%; border:6px solid rgba(255,235,150,.4);
+    box-shadow:0 0 80px rgba(255,235,150,.15), inset 0 0 60px rgba(0,0,0,.6) }
+  .ig-final .rosco .L{ position:absolute; width:50px; height:50px; border-radius:50%;
+    background:#0a1530; border:2px solid #ffd34d; color:#ffd34d; display:grid; place-items:center;
+    font-family:var(--display-alt); font-size:20px; transform:translate(-50%,-50%) scale(0);
+    animation:rosco-pop .35s both }
+  @keyframes rosco-pop{ to{transform:translate(-50%,-50%) scale(1)} }
+  .ig-final .scoreboard{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-family:var(--display-chrome); font-size:140px; color:#ffd34d;
+    text-shadow:0 0 40px #ffd34d, 0 6px 0 rgba(0,0,0,.6);
+    animation:score-tick 1.2s steps(20) both; counter-reset:s 0 }
+  @keyframes score-tick{ from{opacity:0; transform:translate(-50%,-50%) scale(.8)} to{opacity:1; transform:translate(-50%,-50%) scale(1)} }
+  .ig-final .promo{ position:absolute; left:0; right:0; bottom:80px; text-align:center;
+    font-family:var(--display-alt); font-size:42px; letter-spacing:14px; color:#ffd34d; opacity:.9 }
+
+  /* ---- LOBBY ---- */
+  .qr-card{ background:var(--blanco-roto); padding:22px 22px 14px; box-shadow:var(--sh-3); position:relative }
+  .qr-card img{ width:340px; height:340px; image-rendering:pixelated; background:#fff; display:block }
+  .qr-cap{ font-family:var(--hand); font-size:26px; color:var(--ink-soft); text-align:center; margin-top:10px }
+  .join-scrap{ display:inline-block; margin:8px; font-size:22px; padding:8px 16px }
+  .lobby-count{ font-family:var(--display-alt); font-size:128px; color:var(--crema); line-height:.78; text-shadow:0 5px 0 rgba(0,0,0,.45) }
+  .lobby-count em{ font-style:normal; color:var(--ambar); font-size:56px }
+
+  /* ---- TEAM_REVEAL ---- */
+  .team-col{ position:absolute; top:300px; width:420px }
+  .team-col .hd{ font-family:var(--display-alt); font-size:42px; text-transform:uppercase; color:#fff; padding:12px 20px;
+    background:var(--team,#555); box-shadow:var(--sh-2); transform:rotate(var(--rot,-1deg)); letter-spacing:1px }
+  .team-col .pl{ font-family:var(--hand); font-size:32px; color:var(--crema); margin:16px 0 0 20px; display:block; text-shadow:0 2px 5px rgba(0,0,0,.6) }
+
+  /* ===================== STANDBY v2 — mesa cálida (referencia) ===================== */
+  .cozy-bg{ position:absolute; inset:0; z-index:0; overflow:hidden;
+    background:
+      radial-gradient(70% 50% at 50% 2%, rgba(125,82,42,.5), rgba(20,14,10,0) 62%),
+      radial-gradient(120% 95% at 50% 26%, #241a12 0%, #18110b 46%, #0c0806 100%) }
+  .cozy-bg .wood{ position:absolute; left:0; right:0; bottom:0; height:40%;
+    background:linear-gradient(180deg, rgba(36,22,12,0), rgba(34,20,11,.55) 45%, rgba(22,13,7,.82));
+    box-shadow:inset 0 40px 90px rgba(0,0,0,.45) }
+  .cozy-bg .bokeh{ position:absolute; border-radius:50%; filter:blur(13px) }
+  .cozy-bg::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 100% at 50% 46%, transparent 50%, rgba(4,3,2,.66)) }
+
+  .brand2{ position:absolute; left:70px; top:42px; width:560px; z-index:6 }
+  .brand2 .promo{ font-family:var(--mono); letter-spacing:.3em; color:var(--rosa-fuerte); font-size:19px; text-transform:uppercase; margin-bottom:8px }
+  .brand2 .t1{ font-family:"Rocket Pop",var(--display); font-synthesis:none; font-weight:400; font-style:normal; font-size:120px; line-height:.8; letter-spacing:0; text-transform:uppercase; color:#fff; text-shadow:0 4px 0 rgba(0,0,0,.4), 0 16px 30px rgba(0,0,0,.6) }
+  .brand2 .t1 em{ font-style:normal; color:var(--rosa-fuerte) }
+  .brand2 .tagline{ display:inline-block; margin-top:16px; font-family:var(--hand); font-size:24px; color:var(--ink); background:var(--crema); padding:6px 16px; transform:rotate(-1.5deg); box-shadow:var(--sh-1) }
+
+  .clock2{ position:absolute; right:60px; top:50px; background:#15110d; color:var(--crema); padding:16px 26px; border-radius:10px; box-shadow:var(--sh-2); z-index:6; display:flex; align-items:center; gap:18px; border:1px solid rgba(255,255,255,.06) }
+  .clock2 .ic{ width:42px; height:42px; border-radius:50%; border:3px solid var(--rosa-fuerte); position:relative; flex:0 0 42px }
+  .clock2 .ic::before,.clock2 .ic::after{ content:""; position:absolute; left:50%; top:50%; background:var(--rosa-fuerte); transform-origin:bottom; border-radius:2px }
+  .clock2 .ic::before{ width:3px; height:13px; transform:translate(-50%,-100%) rotate(38deg) }
+  .clock2 .ic::after{ width:3px; height:10px; transform:translate(-50%,-100%) rotate(-72deg) }
+  .clock2 .t{ font-family:var(--display-alt); font-size:56px; line-height:.9 }
+  .clock2 .d{ font-family:var(--mono); font-size:14px; letter-spacing:.12em; color:var(--rosa-fuerte); text-transform:uppercase }
+
+  .player{ position:absolute; left:70px; top:432px; z-index:5; display:flex; align-items:center }
+  .player .disc{ position:relative; width:170px; height:170px; border-radius:50%; margin-right:-56px; z-index:1; animation:spin 6s linear infinite;
+    background:repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 1px, transparent 1px 5px), radial-gradient(circle,#2a2a2f 0 26%,#0c0c0f 27%,#141417 60%,#060608 100%);
+    box-shadow:0 18px 36px rgba(0,0,0,.6), inset 0 0 24px rgba(0,0,0,.7) }
+  .player .disc .lab{ position:absolute; inset:34%; border-radius:50%; background:var(--rosa-fuerte); box-shadow:0 0 0 4px rgba(0,0,0,.4); overflow:hidden }
+  .player .disc .lab img{ width:100%; height:100%; object-fit:cover }
+  .player .pcard{ position:relative; z-index:2; width:404px; background:var(--crema); border-radius:12px; padding:20px 26px 16px 70px; box-shadow:var(--sh-3); background-image:var(--paper-tex); background-blend-mode:multiply }
+  .player .tab{ display:inline-block; background:var(--rosa-fuerte); color:#fff; font-family:var(--mono); font-size:12px; letter-spacing:.2em; padding:4px 12px; text-transform:uppercase; transform:rotate(-2deg) }
+  .player .tt{ font-family:var(--display-alt); font-size:34px; color:var(--ink); margin:10px 0 2px; line-height:1 }
+  .player .sub{ font-family:var(--sans); font-size:17px; color:var(--ink-soft) }
+  .player .prog{ height:6px; background:rgba(0,0,0,.14); border-radius:4px; margin:14px 0 6px; position:relative }
+  .player .prog span{ position:absolute; left:0; top:0; bottom:0; background:var(--rosa-fuerte); border-radius:4px }
+  .player .prog i{ position:absolute; top:50%; width:13px; height:13px; border-radius:50%; background:var(--rosa-fuerte); transform:translate(-50%,-50%); box-shadow:0 1px 3px rgba(0,0,0,.4) }
+  .player .times{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:13px; color:var(--ink-soft) }
+  .player .ctrls{ display:flex; align-items:center; justify-content:center; gap:26px; margin:8px 0 2px }
+  .player .ctrls .b{ font-size:22px; color:var(--ink-soft) }
+  .player .ctrls .play{ width:52px; height:52px; border-radius:50%; background:var(--rosa-fuerte); color:#fff; display:grid; place-items:center; font-size:22px; box-shadow:var(--sh-2) }
+  .player .by{ text-align:center; font-family:var(--hand); font-size:20px; color:var(--ink-soft); margin-top:8px }
+
+  .featured{ position:absolute; z-index:5; background:#f6f1e6; padding:18px 18px 60px; box-shadow:var(--sh-3); transform:rotate(var(--rot,-1deg)) }
+  .featured > img, .featured .ph{ display:block; width:100%; height:444px; object-fit:cover; background:#cabfa9 }
+  .featured .cap{ text-align:center; font-family:var(--hand); font-size:30px; color:var(--ink-soft); margin-top:14px }
+  .featured .tab{ position:absolute; top:-20px; right:-18px; background:var(--rosa-fuerte); color:#fff; font-family:var(--mono); font-size:13px; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; transform:rotate(6deg); box-shadow:var(--sh-2); text-align:center; line-height:1.2 }
+
+  .board{ position:absolute; z-index:5; background:linear-gradient(180deg,#1d1d24,#141318); border-radius:16px; padding:22px 26px 24px; box-shadow:var(--sh-3); border:1px solid rgba(255,255,255,.06) }
+  .board h3{ text-align:center; font-family:var(--display-alt); font-size:38px; color:var(--crema); text-transform:uppercase; margin:0 0 18px; letter-spacing:1px }
+  .board .top3{ display:flex; gap:18px; justify-content:center }
+  .board .p3{ position:relative; width:152px; background:#f6f1e6; padding:8px 8px 10px; box-shadow:var(--sh-2); transform:rotate(var(--rot,0deg)) }
+  .board .p3 .sw{ height:148px; display:grid; place-items:center; color:#fff; font-family:var(--display-alt); font-size:62px; text-shadow:0 2px 6px rgba(0,0,0,.5) }
+  .board .p3 .nm{ font-family:var(--display-alt); font-size:24px; color:var(--ink); text-transform:uppercase; text-align:center; margin-top:8px; line-height:1 }
+  .board .p3 .pts{ position:absolute; right:6px; bottom:40px; background:var(--rosa-fuerte); color:#fff; font-family:var(--display-alt); font-size:18px; padding:2px 9px; transform:rotate(-4deg); box-shadow:var(--sh-1) }
+  .board .p3 .medal{ position:absolute; top:-12px; left:-12px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-family:var(--display-alt); font-size:20px; color:#2a1d0a; box-shadow:var(--sh-2); border:3px solid #fff }
+  .board .rows{ margin-top:18px }
+  .board .rw{ display:flex; align-items:center; gap:14px; padding:9px 6px; border-bottom:1px dashed rgba(255,255,255,.12); font-family:var(--display-alt); color:var(--crema); font-size:27px }
+  .board .rw .n{ color:var(--crema-2); width:26px } .board .rw .nm{ text-transform:uppercase } .board .rw .pt{ margin-left:auto; color:var(--rosa-fuerte) }
+
+  .nextnote{ position:absolute; z-index:5; width:332px; background:#e9c45a; color:var(--ink); padding:0 0 16px; box-shadow:var(--sh-3); transform:rotate(var(--rot,-1deg));
+    background-image:repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 30px, rgba(0,0,0,.05) 30px 31px) }
+  .nextnote .hd{ background:#1a1206; color:var(--crema); font-family:var(--mono); letter-spacing:.18em; font-size:14px; text-transform:uppercase; text-align:center; padding:9px }
+  .nextnote .gm{ font-family:var(--display-alt); font-size:38px; text-transform:uppercase; text-align:center; margin:16px 12px 6px; line-height:.95 }
+  .nextnote .cta{ display:block; width:max-content; margin:6px auto 0; background:var(--rosa-fuerte); color:#fff; font-family:var(--hand); font-size:20px; padding:4px 16px; transform:rotate(-2deg) }
+
+  .sala{ position:absolute; z-index:5; width:380px; background:var(--crema); padding:18px 22px 20px; box-shadow:var(--sh-3); transform:rotate(var(--rot,1deg));
+    background-image:repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 31px, rgba(90,120,160,.16) 31px 32px) }
+  .sala .tab{ display:inline-block; background:var(--rosa-fuerte); color:#fff; font-family:var(--mono); font-size:13px; letter-spacing:.2em; padding:4px 12px; text-transform:uppercase }
+  .sala .big{ font-family:var(--display-alt); font-size:62px; color:var(--ink); line-height:.9; margin-top:10px }
+  .sala .cap{ font-family:var(--mono); font-size:14px; letter-spacing:.14em; color:var(--ink-soft); text-transform:uppercase }
+  .sala .avs{ display:flex; margin-top:14px }
+  .sala .av{ width:46px; height:46px; border-radius:50%; border:3px solid var(--crema); margin-left:-10px; display:grid; place-items:center; color:#fff; font-family:var(--display-alt); font-size:18px; box-shadow:var(--sh-1) }
+  .sala .av:first-child{ margin-left:0 }
+  .sala .more{ width:46px; height:46px; border-radius:50%; border:3px solid var(--crema); margin-left:-10px; background:#cdbfa3; color:var(--ink); display:grid; place-items:center; font-family:var(--display-alt); font-size:15px }
+
+  .channel-bug{ position:absolute; right:34px; bottom:24px; z-index:40; font-family:var(--mono); font-size:15px;
+    color:var(--crema); opacity:.5; letter-spacing:.2em; text-transform:uppercase }
+  .channel-bug::before{ content:"●"; color:var(--rojo); margin-right:8px; animation:flicker 3s infinite }
+
+  /* ================================================================
+     VIDA CINEMATOGRÁFICA — transiciones, respiración, peso, escenas
+     ================================================================ */
+
+  /* --- FONDO VIVO: capas de profundidad en movimiento lento --- */
+  .bg-layer-1 {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(229,139,88,.09) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(201,140,242,.07) 0%, transparent 60%);
+    animation: bg-drift-1 18s ease-in-out infinite alternate;
+  }
+  .bg-layer-2 {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 50% 40% at 65% 70%, rgba(180,68,58,.06) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 50% at 35% 25%, rgba(174,197,58,.05) 0%, transparent 55%);
+    animation: bg-drift-2 22s ease-in-out infinite alternate;
+  }
+  .bg-particle {
+    position: absolute; border-radius: 50%;
+    animation: particle-float var(--dur, 20s) linear infinite;
+    opacity: 0;
+  }
+  @keyframes bg-drift-1 {
+    0%   { transform: translate(0,0) scale(1); }
+    33%  { transform: translate(30px, -20px) scale(1.04); }
+    66%  { transform: translate(-15px, 25px) scale(.97); }
+    100% { transform: translate(20px, 10px) scale(1.02); }
+  }
+  @keyframes bg-drift-2 {
+    0%   { transform: translate(0,0) scale(1); }
+    50%  { transform: translate(-25px, -15px) scale(1.03); }
+    100% { transform: translate(15px, 20px) scale(.98); }
+  }
+  @keyframes particle-float {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: var(--op, .18); }
+    90%  { opacity: var(--op, .18); }
+    100% { transform: translateY(var(--dy, -300px)) translateX(var(--dx, 30px)); opacity: 0; }
+  }
+
+  /* --- TRANSICIÓN ENTRE FASES --- */
+  #scene-curtain {
+    position: absolute; inset: 0; z-index: 95; pointer-events: none;
+    background: rgba(0,0,0,0);
+    display: none;
+  }
+  #scene-curtain.closing {
+    display: block;
+    animation: curtain-close 350ms cubic-bezier(.7,0,.3,1) forwards;
+  }
+  #scene-curtain.opening {
+    display: block;
+    animation: curtain-open 450ms cubic-bezier(.2,0,.3,1) forwards;
+  }
+  @keyframes curtain-close {
+    from { background: rgba(0,0,0,0); backdrop-filter: blur(0); }
+    to   { background: rgba(0,0,0,.92); backdrop-filter: blur(14px); }
+  }
+  @keyframes curtain-open {
+    from { background: rgba(0,0,0,.92); backdrop-filter: blur(14px); }
+    to   { background: rgba(0,0,0,0); backdrop-filter: blur(0); }
+  }
+  /* static noise durante la transición */
+  #scene-curtain.closing::after, #scene-curtain.opening::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px);
+    mix-blend-mode: screen;
+    animation: noise-flicker 80ms steps(5) infinite;
+  }
+  @keyframes noise-flicker {
+    0%  { opacity: .8; transform: translate(0,0); }
+    20% { opacity: .3; transform: translate(-1px,1px); }
+    40% { opacity: .9; transform: translate(1px,-1px); }
+    60% { opacity: .2; transform: translate(-2px,0); }
+    80% { opacity: .7; transform: translate(0,2px); }
+    100%{ opacity: .8; transform: translate(0,0); }
+  }
+
+  /* --- TARJETAS ENTRANDO: stagger con overshoot --- */
+  .card-enter {
+    opacity: 0;
+    animation: card-enter-anim 500ms cubic-bezier(.2,.9,.25,1.1) forwards;
+    animation-delay: var(--ci, 0ms);
+  }
+  @keyframes card-enter-anim {
+    0%   { opacity: 0; transform: translateY(50px) scale(.86) rotate(var(--rot,0deg)); filter: blur(4px); }
+    60%  { opacity: 1; transform: translateY(-5px) scale(1.03) rotate(calc(var(--rot,0deg) + .5deg)); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--rot,0deg)); }
+  }
+  .card-slide-in {
+    opacity: 0;
+    animation: card-slide-in-anim 480ms cubic-bezier(.2,.9,.3,1) forwards;
+    animation-delay: var(--ci, 0ms);
+  }
+  @keyframes card-slide-in-anim {
+    from { opacity: 0; transform: translateX(-80px) rotate(var(--rot,0deg)); }
+    to   { opacity: 1; transform: translateX(0) rotate(var(--rot,0deg)); }
+  }
+  .scale-in {
+    opacity: 0;
+    animation: scale-in-anim 500ms cubic-bezier(.2,.9,.25,1.15) forwards;
+    animation-delay: var(--ci, 0ms);
+  }
+  @keyframes scale-in-anim {
+    from { opacity:0; transform: scale(.5) rotate(var(--rot,0deg)); }
+    to   { opacity:1; transform: scale(1) rotate(var(--rot,0deg)); }
+  }
+
+  /* --- TEMPORIZADOR CINEMATOGRÁFICO --- */
+  .cine-timer {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 360px; height: 360px;
+  }
+  .cine-timer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cine-timer .ct-bg-ring { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 14; }
+  .cine-timer .ct-progress {
+    fill: none; stroke-width: 14; stroke-linecap: round;
+    transform-origin: center center;
+    transform: rotate(-90deg);
+    transition: stroke-dashoffset .25s linear, stroke .6s ease;
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+  .cine-timer .ct-number {
+    font-family: var(--display-alt); font-size: 138px; line-height: 1;
+    color: #f3e7d3; z-index: 2;
+    transition: transform .15s, color .3s, filter .3s;
+  }
+  .cine-timer.urgent .ct-number {
+    color: #ff9b5f;
+    animation: ct-urgent-pulse .5s ease-in-out infinite alternate;
+  }
+  .cine-timer.critical .ct-number {
+    color: #ff4040;
+    animation: ct-critical-slam .25s ease-in-out infinite alternate;
+  }
+  @keyframes ct-urgent-pulse { to { transform: scale(1.07); filter: brightness(1.2); } }
+  @keyframes ct-critical-slam { 50% { transform: scale(1.2); filter: brightness(1.5) drop-shadow(0 0 20px #ff4040); } }
+  .ct-warning {
+    position: absolute; bottom: -52px; left: 50%; transform: translateX(-50%);
+    font-family: var(--mono); font-size: 16px; letter-spacing: .3em;
+    color: #ff6b5f; text-transform: uppercase;
+    opacity: 0; transition: opacity .3s; white-space: nowrap;
+  }
+  .cine-timer.urgent .ct-warning,
+  .cine-timer.critical .ct-warning { opacity: 1; animation: ct-warn-blink .5s steps(2) infinite; }
+  @keyframes ct-warn-blink { 50% { opacity: 0; } }
+
+  /* flash urgencia pantalla */
+  .urgency-flash {
+    position: absolute; inset: 0; z-index: 88; pointer-events: none;
+    opacity: 0;
+  }
+  .urgency-flash.ping {
+    animation: urgency-ping .3s ease-out forwards;
+  }
+  @keyframes urgency-ping {
+    0%   { opacity: 0; background: rgba(255,50,50,.0); }
+    20%  { opacity: 1; background: rgba(255,50,50,.22); }
+    100% { opacity: 0; background: rgba(255,50,50,.0); }
+  }
+
+  /* --- TURNO: transición de jugador --- */
+  .turn-out { animation: turn-out 380ms cubic-bezier(.4,0,1,.7) forwards; }
+  .turn-in  { animation: turn-in  500ms cubic-bezier(.2,.9,.25,1.1) both; }
+  @keyframes turn-out {
+    to { opacity: 0; transform: translateX(-140px) scale(.92); filter: blur(5px); }
+  }
+  @keyframes turn-in {
+    from { opacity: 0; transform: translateX(140px) scale(.92); filter: blur(5px); }
+    to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+  }
+
+  /* foco tarjeta activa */
+  .active-focus {
+    animation: active-focus-anim 700ms cubic-bezier(.2,.9,.3,1) both;
+    animation-delay: var(--fd, 0ms);
+  }
+  @keyframes active-focus-anim {
+    0%   { box-shadow: var(--sh-3); }
+    50%  { box-shadow: 0 0 0 5px var(--acc,#fff), 0 0 70px 24px color-mix(in srgb, var(--acc,#fff) 45%, transparent), var(--sh-3); }
+    100% { box-shadow: 0 0 0 3px var(--acc,#fff), 0 0 40px 12px color-mix(in srgb, var(--acc,#fff) 28%, transparent), var(--sh-3); }
+  }
+
+  /* --- VOTACIONES: votos uno a uno --- */
+  .vdot-enter {
+    animation: vdot-pop 280ms cubic-bezier(.2,1.5,.4,1) both;
+    animation-delay: var(--vi, 0ms);
+  }
+  @keyframes vdot-pop {
+    from { opacity:0; transform: scale(0) rotate(-30deg); }
+    to   { opacity:1; transform: scale(1) rotate(0); }
+  }
+  .vbar-grow {
+    animation: vbar-grow 700ms cubic-bezier(.2,.9,.3,1) both;
+    animation-delay: var(--vi, 0ms);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  @keyframes vbar-grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  /* --- EXPULSIÓN: exclusiva --- */
+  #elimination-scene {
+    position: absolute; inset: 0; z-index: 96;
+    background: #000;
+    overflow: hidden;
+  }
+  .elim-bg-pulse {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(180,20,20,.55), rgba(60,0,0,.3) 50%, #000 100%);
+    animation: elim-bg-throb 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes elim-bg-throb {
+    to { background: radial-gradient(ellipse at 50% 50%, rgba(220,30,30,.7), rgba(80,0,0,.4) 50%, #000 100%); }
+  }
+  .elim-scanlines {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,50,50,.06) 0 1px, transparent 1px 5px);
+    animation: elim-scan 3s linear infinite;
+  }
+  @keyframes elim-scan { from { background-position: 0 0; } to { background-position: 0 -50px; } }
+  .elim-name-wrap {
+    position: absolute; inset: 0; display: grid; place-items: center; z-index: 4;
+  }
+  .elim-name-big {
+    font-family: var(--display-chrome); font-size: 180px; line-height: .88;
+    text-transform: uppercase; text-align: center;
+    color: #fff; text-shadow: 0 0 80px #ff3030, 0 8px 0 rgba(0,0,0,.6);
+    animation: elim-name-in 600ms cubic-bezier(.1,.85,.2,1.2) both;
+  }
+  @keyframes elim-name-in {
+    from { opacity:0; transform: scale(3) rotate(-4deg); filter: blur(20px); }
+    to   { opacity:1; transform: scale(1) rotate(0); filter: blur(0); }
+  }
+  .elim-stamp-text {
+    font-family: var(--display-alt); font-size: 80px; letter-spacing: 8px;
+    color: #ff2020; border: 8px solid #ff2020; padding: 14px 32px;
+    transform: rotate(-9deg); margin-top: 28px; display: inline-block;
+    opacity: 0; animation: elim-stamp-in 400ms 700ms cubic-bezier(.1,.85,.2,1.3) forwards;
+  }
+  @keyframes elim-stamp-in {
+    from { opacity:0; transform: rotate(-9deg) scale(3); }
+    to   { opacity:.95; transform: rotate(-9deg) scale(1); }
+  }
+  .elim-vignette {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,.7) 100%);
+  }
+
+  /* --- RESULTADOS: stagger --- */
+  .res-row-enter {
+    opacity: 0;
+    animation: res-row-in 420ms cubic-bezier(.2,.9,.3,1) forwards;
+    animation-delay: var(--ri, 0ms);
+  }
+  @keyframes res-row-in {
+    from { opacity:0; transform: translateX(-60px) scale(.96); }
+    to   { opacity:1; transform: translateX(0) scale(1); }
+  }
+  .res-pod-enter {
+    opacity: 0;
+    animation: res-pod-in 600ms cubic-bezier(.2,.9,.25,1.15) forwards;
+    animation-delay: var(--ri, 0ms);
+  }
+  @keyframes res-pod-in {
+    from { opacity:0; transform: translateY(70px) scale(.75) rotate(var(--rot,0deg)); }
+    to   { opacity:1; transform: translateY(0) scale(1) rotate(var(--rot,0deg)); }
+  }
+
+  /* --- RANKING: podio entrando --- */
+  .rk-pod-enter {
+    opacity: 0;
+    animation: rk-pod-in 650ms cubic-bezier(.15,.85,.2,1.2) forwards;
+    animation-delay: var(--ri, 0ms);
+  }
+  @keyframes rk-pod-in {
+    from { opacity:0; transform: translateY(90px) scale(.65); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+  }
+  .rk-row-enter {
+    opacity: 0;
+    animation: rk-row-in 350ms cubic-bezier(.2,.9,.3,1) forwards;
+    animation-delay: var(--ri, 0ms);
+  }
+  @keyframes rk-row-in {
+    from { opacity:0; transform: translateX(50px); }
+    to   { opacity:1; transform: translateX(0); }
+  }
+
+  /* --- AWARDS --- */
+  .aw-col-enter {
+    opacity: 0;
+    animation: aw-col-in 700ms cubic-bezier(.2,.9,.25,1.2) forwards;
+    animation-delay: var(--ri, 0ms);
+  }
+  @keyframes aw-col-in {
+    from { opacity:0; transform: translateY(130px) scale(.55); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  /* --- MICROINTERACCIONES --- */
+  .vote-card { transition: transform .3s cubic-bezier(.2,.9,.3,1), box-shadow .3s ease; }
+  .vote-card:hover { transform: translateY(-8px) rotate(var(--rot,0deg)) !important; }
+  .rank-row { transition: background .25s, transform .25s cubic-bezier(.2,.9,.3,1); }
+  .rank-row:hover { transform: translateX(8px) rotate(var(--rot,0deg)); }
+  .rk-row { transition: background .2s, transform .15s; }
+  .rk-row:hover { background: rgba(255,255,255,.1) !important; transform: translateX(4px); }
+
+  /* --- RESPIRA --- */
+  .breathe { animation: breathe 4s ease-in-out infinite; }
+  @keyframes breathe {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.013); }
+  }
+
+  /* --- SHOWCASE: estrellas --- */
+  .sc-star {
+    position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff;
+    animation: star-twinkle var(--dur,3s) ease-in-out infinite;
+    animation-delay: var(--sd, 0s); opacity: 0;
+  }
+  @keyframes star-twinkle {
+    0%,100% { opacity:0; transform: scale(.5); }
+    50%      { opacity: var(--op,.6); transform: scale(1.2); }
+  }
+
+  /* --- LOADING shimmer --- */
+  .load-bar-wrap { position: relative; overflow: hidden; }
+  .load-bar-wrap::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: shimmer 1.4s ease-in-out infinite;
+    transform: translateX(-100%);
+  }
+  @keyframes shimmer { to { transform: translateX(200%); } }
+
+  /* --- FLICKER --- */
+  @keyframes flicker {
+    0%,89%,91%,94%,100% { opacity:.72; }
+    90%  { opacity:.1; }  92% { opacity:.6; }
+    93%  { opacity:.0; }  95% { opacity:.8; }
+  }
+</style>
+</head>
+<body class="tv-root">
+  <button id="fs-btn" class="tv-fs" type="button">pantalla completa</button>
+  <div class="tv-stage">
+    <div class="night-bg"></div>
+    <div class="bg-layer-1"></div>
+    <div class="bg-layer-2"></div>
+    <div id="bg-particles"></div>
+    <div class="string-lights"></div>
+    <div id="scene"></div>
+    <div id="scene-curtain"></div>
+    <div id="urgency-flash" class="urgency-flash"></div>
+    <div id="announcement" class="tv-announcement" aria-live="polite"></div>
+    <div class="vintage"></div>
+    <div class="scanlines"></div>
+    <div class="grain-overlay"></div>
+    <div class="channel-bug" id="bug">LUN · STANDBY</div>
+  </div>
+
+  <script src="/shared/collage.js?v=v08-rocket-vars-20260607"></script>
+  <script>
+  const $scene = document.getElementById('scene');
+  const $bug = document.getElementById('bug');
+  const $fsBtn = document.getElementById('fs-btn');
+  const $announcement = document.getElementById('announcement');
+  const $curtain = document.getElementById('scene-curtain');
+  const $urgencyFlash = document.getElementById('urgency-flash');
+  const state = { ev:null, sp:null, snap:null, photos:[] };
+
+  /* ================================================================
+     SISTEMA CINEMATOGRÁFICO
+     ================================================================ */
+
+  // — Partículas de fondo vivo —
+  (function initBgParticles(){
+    const wrap = document.getElementById('bg-particles');
+    if(!wrap) return;
+    const colors = ['rgba(229,139,88,.18)', 'rgba(201,140,242,.14)', 'rgba(174,197,58,.12)', 'rgba(232,190,62,.15)'];
+    let html = '';
+    for(let i=0;i<18;i++){
+      const x = (Math.random()*100).toFixed(1);
+      const y = (40 + Math.random()*60).toFixed(1);
+      const s = (2 + Math.random()*5).toFixed(1);
+      const dur = (14 + Math.random()*20).toFixed(1);
+      const dy = -(80 + Math.random()*200);
+      const dx = ((Math.random()-.5)*80).toFixed(0);
+      const del = (Math.random()*12).toFixed(1);
+      const op = (.08 + Math.random()*.16).toFixed(2);
+      html += `<div class="bg-particle" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;background:${colors[i%4]};--dur:${dur}s;--dy:${dy}px;--dx:${dx}px;--op:${op};animation-delay:${del}s"></div>`;
+    }
+    wrap.innerHTML = html;
+    wrap.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;';
+  })();
+
+  // — Transición cinematográfica entre escenas —
+  let _transitionActive = false;
+  let _pendingScene = null;
+  let _pendingKey = null;
+
+  function transitionTo(key, renderFn){
+    if(_transitionActive){
+      _pendingScene = renderFn;
+      _pendingKey = key;
+      return;
+    }
+    _transitionActive = true;
+    // Fase 1: oscurecer
+    $curtain.className = 'closing';
+    $curtain.style.display = 'block';
+    tvTone('phase');
+    setTimeout(()=>{
+      // Ejecutar render en la oscuridad
+      renderFn();
+      addSceneEnterClass();
+      // Fase 2: abrir
+      $curtain.className = 'opening';
+      setTimeout(()=>{
+        $curtain.style.display = 'none';
+        $curtain.className = '';
+        _transitionActive = false;
+        if(_pendingScene){
+          const fn = _pendingScene, k = _pendingKey;
+          _pendingScene = null; _pendingKey = null;
+          transitionTo(k, fn);
+        }
+      }, 450);
+    }, 340);
+  }
+
+  function addSceneEnterClass(){
+    // Añadir card-enter con stagger a todos los elementos zone, vote-card, rank-row, res-pod, etc.
+    requestAnimationFrame(()=>{
+      // Tarjetas de voto
+      $scene.querySelectorAll('.vote-card').forEach((el,i)=>{
+        el.style.setProperty('--ci', (i*80)+'ms');
+        el.classList.add('card-enter');
+      });
+      // Filas de resultados
+      $scene.querySelectorAll('.res-row').forEach((el,i)=>{
+        el.style.setProperty('--ri', (i*60)+'ms');
+        el.classList.add('res-row-enter');
+      });
+      // Pods de resultados
+      $scene.querySelectorAll('.res-pod').forEach((el,i)=>{
+        const order = [1,0,2][i] ?? i;
+        el.style.setProperty('--ri', (order*120)+'ms');
+        el.classList.add('res-pod-enter');
+      });
+      // Ranking pods
+      $scene.querySelectorAll('.rk-pod').forEach((el,i)=>{
+        const order = [1,0,2][i] ?? i;
+        el.style.setProperty('--ri', (order*100)+'ms');
+        el.classList.add('rk-pod-enter');
+      });
+      // Ranking rows
+      $scene.querySelectorAll('.rk-row').forEach((el,i)=>{
+        el.style.setProperty('--ri', (200+i*50)+'ms');
+        el.classList.add('rk-row-enter');
+      });
+      // Awards cols
+      $scene.querySelectorAll('.aw-col').forEach((el,i)=>{
+        const order = [1,0,2][i] ?? i;
+        el.style.setProperty('--ri', (order*120)+'ms');
+        el.classList.add('aw-col-enter');
+      });
+      // Rank rows en standby
+      $scene.querySelectorAll('.rank-row').forEach((el,i)=>{
+        el.style.setProperty('--ci', (i*60)+'ms');
+        el.classList.add('card-enter');
+      });
+    });
+  }
+
+  // — Urgencia en timer: flash de pantalla —
+  function urgencyFlash(){
+    $urgencyFlash.className = 'urgency-flash ping';
+    setTimeout(()=>{ $urgencyFlash.className = 'urgency-flash'; }, 320);
+  }
+
+  // — Audio: sonidos por fase —
+  function tvToneRich(kind){
+    const ctx = tvAudio();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    const presets = {
+      phase:     { f:220, f2:280, t:'sine',     dur:.8,  vol:.07 },
+      turn:      { f:330, f2:440, t:'sine',     dur:.6,  vol:.09 },
+      vote_in:   { f:520, f2:390, t:'triangle', dur:.25, vol:.06 },
+      eliminate: { f:55,  f2:44,  t:'sawtooth', dur:1.4, vol:.14 },
+      reveal:    { f:440, f2:660, t:'sine',     dur:.9,  vol:.09 },
+      victory:   { f:523, f2:784, t:'sine',     dur:1.2, vol:.11 },
+      tick:      { f:520, f2:390, t:'triangle', dur:.12, vol:.05 },
+      warn:      { f:180, f2:160, t:'sine',     dur:.5,  vol:.08 },
+    };
+    const p = presets[kind] || presets.phase;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = p.t;
+    osc.frequency.setValueAtTime(p.f, now);
+    osc.frequency.exponentialRampToValueAtTime(p.f2, now + p.dur*.6);
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(p.vol, now + .04);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + p.dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now); osc.stop(now + p.dur + .05);
+  }
+
+  // Guardar escena anterior para detectar cambios de escena
+  let lastSceneKey = null;
+  const OBJ = '/assets/collage/objects/';
+  const EXTRA = '/assets/lun-extra/';
+  const refitStage = LUN.fitStage('.tv-stage');
+  let tvConnected = false;
+  let lastRenderSignature = '';
+
+  function extra(name, left, top, width, rotate=0, z=2, cls=''){
+    return `<div class="asset-cut ${cls}" style="left:${left}px;top:${top}px;width:${width}px;--rot:${rotate}deg;--z:${z}"><img src="${EXTRA}${LUN.esc(name)}" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></div>`;
+  }
+  function cut(name, left, top, width, rotate=0, z=3, cls=''){
+    return `<div class="asset-cut ${cls}" style="left:${left}px;top:${top}px;width:${width}px;--rot:${rotate}deg;--z:${z}"><img src="${OBJ}${name}.png" alt="" loading="lazy" onerror="this.parentNode.style.display='none'"></div>`;
+  }
+  function sparkle(){ return '<div class="scene-sparkle"></div>'; }
+  function cardFan(left, top, scale=1, z=2){
+    return [
+      extra('card-back-blue.png', left, top+26*scale, 92*scale, -16, z, 'card dim'),
+      extra('hearts-q.png', left+58*scale, top+4*scale, 84*scale, 8, z+1, 'card'),
+      extra('spades-a.png', left+112*scale, top+34*scale, 78*scale, 20, z, 'card dim')
+    ].join('');
+  }
+
+  function setTvConnected(connected){
+    tvConnected = !!connected;
+    document.body.classList.toggle('tv-live', tvConnected);
+    document.body.classList.toggle('tv-poll', !tvConnected);
+    updateFullscreenButton();
+  }
+
+  function updateFullscreenButton(){
+    if(!$fsBtn) return;
+    const active = !!document.fullscreenElement;
+    $fsBtn.textContent = active ? 'salir pantalla' : 'pantalla completa';
+    $fsBtn.classList.toggle('is-hidden', active);
+  }
+
+  async function toggleFullscreen(){
+    try{
+      if(document.fullscreenElement){
+        await document.exitFullscreen();
+      }else{
+        await document.documentElement.requestFullscreen({ navigationUI:'hide' });
+      }
+    }catch{
+      document.body.classList.toggle('pseudo-fullscreen');
+    }finally{
+      setTimeout(()=>{ refitStage && refitStage(); updateFullscreenButton(); }, 80);
+    }
+  }
+
+  $fsBtn?.addEventListener('click', toggleFullscreen);
+  document.addEventListener('keydown', e=>{
+    if(e.key && e.key.toLowerCase() === 'f') toggleFullscreen();
+  });
+  document.addEventListener('fullscreenchange', ()=>setTimeout(()=>{ refitStage && refitStage(); updateFullscreenButton(); }, 80));
+
+  // los 7 juegos. ÚLTIMO EXAMEN es el FINAL → no entra en votaciones.
+  const GAMES = {
+    'CONTRABANDO':   { c:'#c08a3e', tag:'pasa la mercancía sin que te pillen', how:'Consigue el objeto que pide la TV antes de que se acabe el tiempo.', tv:'objeto + temporizador', mob:'tu equipo' },
+    'PLANO SECUENCIA':{ c:'#c98cf2', tag:'una sola toma, todo el equipo', how:'Recread la escena de la referencia en una única toma seguida.', tv:'referencia + cuenta atrás', mob:'cámara /camera' },
+    'EL IMPOSTOR':   { c:'#b5443a', tag:'uno miente entre vosotros', how:'Descubrid quién no tiene la palabra. Hablad, sospechad y votad.', tv:'turnos + votación', mob:'tu palabra · votar' },
+    'EL MENTIROSO':  { c:'#aec53a', tag:'farol o verdad', how:'Suelta tus cartas mintiendo; que nadie te pille el farol.', tv:'cartas + turno', mob:'tus cartas' },
+    'EL PINTAMONAS': { c:'#ff4f93', tag:'dibuja y que lo adivinen', how:'Uno dibuja, el resto adivina a contrarreloj.', tv:'lienzo + tiempo', mob:'dibujar · adivinar' },
+    'CASO CERRADO':  { c:'#e8be3e', tag:'un juicio, una única verdad', how:'Fiscal, defensa y testigos exponen. El jurado decide al final.', tv:'el caso + fases', mob:'tu rol secreto' },
+    'ÚLTIMO EXAMEN': { c:'#3a86ff', tag:'el examen final de la noche', how:'Rosco por equipos: responde tu letra. Nadie responde dos veces seguidas.', tv:'rosco + letra', mob:'tu equipo', final:true }
+  };
+  function gameKey(label){ const L=(label||'').toUpperCase(); for(const k in GAMES){ if(L.includes(k)||k.includes(L)) return k; } return null; }
+  function gameColor(label){ const k=gameKey(label); return k?GAMES[k].c:'var(--violeta)'; }
+  function currentGameName(){
+    const ev=state.ev||{};
+    if(ev.activeGame){ const k=gameKey(ev.activeGame); return k||(ev.activeGame||'').toUpperCase(); }
+    const v=ev.vote; if(v&&v.options&&v.options.length){ const mx=Math.max(...v.options.map(o=>o.count||0)); const w=v.options.find(o=>(o.count||0)===mx); if(w) return (w.label||'').toUpperCase(); }
+    return 'EL JUEGO';
+  }
+
+  function sceneKey(){
+    const forced = new URLSearchParams(location.search).get('scene');
+    if (forced) return forced.toLowerCase();
+    const ph = ((state.ev && state.ev.phase) || 'STANDBY').toUpperCase();
+    const map = {
+      STANDBY:'standby', BOOT:'standby', ALERT:'standby', PHOTO:'standby',
+      JOIN_SESSION:'lobby', HUB:'lobby', LOBBY:'lobby', TEAM_REVEAL:'team_reveal',
+      VOTING:'voting', VOTING_RESULT:'loading', LOADING:'loading',
+      GAME_INTRO:'gameintro', GAME_ACTIVE:'gameactive', GAME:'gameactive', MISSION:'gameactive',
+      RESULTS:'results', RANKING:'ranking', AWARDS:'awards',
+      SHOWCASE:'showcase', FINAL:'awards'
+    };
+    return map[ph] || 'standby';
+  }
+  function renderAnnouncement(){
+    const a = state.ev && state.ev.announcement;
+    if(!$announcement) return;
+    if(a && a.text){
+      $announcement.textContent = a.text;
+      $announcement.style.background = a.color || 'var(--rosa-fuerte)';
+      $announcement.classList.add('show');
+    }else{
+      $announcement.classList.remove('show');
+    }
+  }
+
+  function playersSignature(list){
+    return (list||[]).map(p=>[
+      p.id || '',
+      p.name || '',
+      p.team || '',
+      p.points || 0,
+      p.connected === false ? 0 : 1
+    ].join(':')).join('|');
+  }
+  function voteSignature(vote){
+    if(!vote) return '';
+    return [
+      vote.id || '',
+      vote.open === false ? 'closed' : 'open',
+      vote.title || '',
+      (vote.options||[]).map(o=>[o.id || '', o.label || '', o.count || 0].join(':')).join('|')
+    ].join('~');
+  }
+  function musicSignature(music){
+    const cur = music && music.current;
+    if(!cur) return '';
+    return [cur.title || '', cur.artist || '', cur.image || '', music.playing ? 1 : 0].join('|');
+  }
+  function renderSignature(k){
+    const ev = state.ev || {};
+    const snap = state.snap || {};
+    return JSON.stringify({
+      k,
+      live: tvConnected,
+      phase: ev.phase || '',
+      activeGame: ev.activeGame || '',
+      announcement: ev.announcement || null,
+      vote: voteSignature(ev.vote),
+      players: playersSignature(ev.players || snap.livePlayers || []),
+      guests: snap.tvState && snap.tvState.guests ? snap.tvState.guests.total : '',
+      music: musicSignature(musicState()),
+      gameState: ev.gameState || null
+    });
+  }
+
+  function applyEventState(data){
+    maybePlayImpostorSound(data?.gameState);
+    state.ev = data;
+    render();
+  }
+
+  let tvAudioCtx = null;
+  let lastTvImpostorSound = '';
+  function tvAudio(){
+    try{
+      tvAudioCtx = tvAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if(tvAudioCtx.state === 'suspended') tvAudioCtx.resume();
+      return tvAudioCtx;
+    }catch{ return null; }
+  }
+  function tvTone(kind='phase'){
+    const ctx = tvAudio();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const map = { start:196, role:246, turn:330, tick:520, debate:220, vote:294, result:392, out:155, win:440 };
+    const f = map[kind] || 240;
+    osc.type = kind === 'tick' ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(f, now);
+    osc.frequency.exponentialRampToValueAtTime(f * (kind === 'win' ? 1.5 : .7), now + .38);
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(kind === 'tick' ? .04 : .08, now + .04);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + (kind === 'tick' ? .12 : .7));
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + (kind === 'tick' ? .14 : .75));
+  }
+  function maybePlayImpostorSound(gs){
+    if(!gs || gs.type !== 'impostor') return;
+    const key = `${gs.status}:${gs.currentTurn?.id || ''}:${gs.winner || ''}`;
+    if(key === lastTvImpostorSound) return;
+    lastTvImpostorSound = key;
+    const sound = {
+      IMPOSTOR_LOBBY:'start',
+      IMPOSTOR_ROLE_REVEAL:'role',
+      IMPOSTOR_TURN_ACTIVE:'turn',
+      IMPOSTOR_DISCUSSION:'debate',
+      IMPOSTOR_VOTING:'vote',
+      IMPOSTOR_VOTE_RESULTS:'result',
+      IMPOSTOR_ELIMINATION:'out',
+      IMPOSTOR_GAME_END:'win',
+    }[gs.status] || 'phase';
+    tvTone(sound);
+  }
+  document.addEventListener('pointerdown', tvAudio, { once:true });
+
+  function render(force=false){
+    const k=sceneKey();
+    $bug.textContent='LUN · '+k.toUpperCase()+' · '+(tvConnected?'LIVE':'POLL');
+    const signature = renderSignature(k);
+    if(!force && signature === lastRenderSignature){
+      renderAnnouncement();
+      return;
+    }
+    // si salimos del game intro, cortar cualquier secuencia en curso
+    if(typeof _abortIntro==='function' && lastRenderSignature && k!=='gameintro'){
+      _abortIntro();
+    }
+    lastRenderSignature = signature;
+    const renderFn = SCENES[k]||SCENES.standby;
+
+    // Transición cinematográfica cuando cambia la escena
+    if(k !== lastSceneKey && lastSceneKey !== null){
+      lastSceneKey = k;
+      transitionTo(k, renderFn);
+    } else {
+      lastSceneKey = k;
+      renderFn();
+      addSceneEnterClass();
+    }
+    renderAnnouncement();
+  }
+
+  function players(){ return (state.ev && state.ev.players) || (state.snap && state.snap.livePlayers) || []; }
+  function totalGuests(){ return (state.snap && state.snap.tvState && state.snap.tvState.guests && state.snap.tvState.guests.total) || 18; }
+  function musicState(){ return state.sp || (state.ev && state.ev.music) || null; }
+  function suggestedBy(){ const sp=musicState(); if(!sp||!sp.current||!sp.activity) return null;
+    const t=(sp.current.title||'').toLowerCase(); const h=sp.activity.find(a=>(a.title||'').toLowerCase()===t); return h?h.addedBy:null; }
+
+  function fmt(ms){ ms=Number(ms)||0; const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function bokeh(){ const c=['rgba(235,150,90,.55)','rgba(245,185,120,.5)','rgba(255,170,130,.45)','rgba(201,140,242,.4)']; let h='';
+    for(let i=0;i<8;i++){ const x=(LUN.rand('bx'+i)*98).toFixed(1),y=(LUN.rand('by'+i)*52).toFixed(1),s=(60+LUN.rand('bs'+i)*120)|0;
+      h+=`<div class="bokeh" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;background:${c[i%4]};opacity:${(0.25+LUN.rand('bo'+i)*0.45).toFixed(2)}"></div>`; } return h; }
+
+  /* ---------- ESCENA: STANDBY (versión aprobada) ---------- */
+  function renderStandby(){
+    const music = musicState();
+    const cur = music && music.current;
+    const ev = state.ev || {};
+    const ps = players();
+
+    // recortes físicos sobre la mesa oscura
+    const cutouts =
+      cut('vintage-green-alarm-clock',1452,72,150,-6,6) +
+      extra('diamonds-k.png',1452,300,118,-9,3,'card') +
+      extra('hearts-q.png',1506,286,110,10,4,'card') +
+      cut('brass-telescope',1694,286,172,9,2) +
+      extra('cassette.png',92,824,200,-8,3) +
+      cut('dark-rose',-14,852,320,-10,2) +
+      cut('compass',652,800,120,-12,3) +
+      cut('pocket-watch',976,808,150,8,3) +
+      cut('open-journal',1166,852,236,-6,3) +
+      cut('skeleton-key',790,956,150,22,3) +
+      cut('phonograph',604,500,172,-6,6) +
+      extra('shooting-stars.png',968,82,150,-3,2,'soft');
+
+    // AHORA SUENA — tira azul
+    const by = suggestedBy();
+    const npInner = cur
+      ? `<img class="cover" src="${LUN.esc(cur.image||'')}" onerror="this.style.visibility='hidden'">
+         <div><span class="tag">ahora suena</span><div class="title">${LUN.esc(cur.title||'—')}</div>
+         <div class="artist">${LUN.esc(cur.artist||'')}</div>${by?`<div class="by">la puso ${LUN.esc(by)} ✦</div>`:''}</div>`
+      : `<div class="cover"></div>
+         <div><span class="tag">ahora suena</span><div class="title">silencio…</div>
+         <div class="artist">pon la primera canción de la noche</div></div>`;
+
+    // VAN GANANDO — POR PERSONA
+    const ranked = ps.slice().sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,6);
+    const maxP = ranked.length ? Math.max(...ranked.map(p=>p.points||0)) : 0;
+    const rows = ranked.length
+      ? ranked.map((p,i)=>{
+          const lead = maxP>0 && (p.points||0)===maxP && i===0;
+          return `<div class="rank-row team-${p.team} ${lead?'lead':''}" style="--rot:${LUN.rot('rr'+i,1)}">
+            <span class="pos">${i+1}</span><span class="dot"></span><span class="nm">${LUN.esc(p.name||'?')}</span><span class="pts">${p.points||0}</span></div>`;
+        }).join('')
+      : `<div class="rank-row" style="--rot:-1deg"><span class="nm" style="opacity:.6">aún sin puntos…</span></div>`;
+
+    // EN LA SALA — etiquetas recortadas
+    const labels = ps.length
+      ? ps.slice(0,18).map((p,i)=>`<span class="plabel label" style="--rot:${LUN.rot('pl'+(p.name||i),3.4)};${p.team?`border-bottom:4px solid ${LUN.TEAM_COLOR[p.team]||'#999'}`:''}">${LUN.esc(p.name||'?')}</span>`).join('')
+      : `<span class="plabel label" style="--rot:-2deg">aún no se ha unido nadie</span>`;
+
+    const next = ev.activeGame ? (gameKey(ev.activeGame)||ev.activeGame) : 'el pueblo decidirá el próximo juego';
+
+    $scene.innerHTML = sparkle() + cutouts +
+      `<div class="zone brand"><div class="kicker">✦ promoción 2022 – 2026 ✦</div>
+         <div class="t1">LA ÚLTIMA<br><em>NOCHE</em></div></div>
+
+       <div class="zone clock paper" style="left:1604px;top:90px;width:246px;--rot:3deg">
+         <span class="tag">hora</span><div class="t" id="clock-time">${LUN.hhmm()}</div><div class="d">${LUN.fecha()}</div></div>
+
+       <div class="zone np postit azul" style="left:80px;top:498px;--rot:-1.5deg"><div class="tape washi amber tl"></div>${npInner}</div>
+
+       <div class="zone" style="left:793px;top:486px;width:430px">
+         <h3 class="sec-h">EN LA SALA</h3><div>${labels}</div>
+         <div style="margin-top:14px"><span class="count">${ps.length}<em>/${totalGuests()}</em></span><span class="count-cap">en la fiesta</span></div></div>
+
+       <div class="zone rank" style="left:1400px;top:486px;width:466px">
+         <h3>VAN GANANDO ✦</h3><div class="h3-sub">por persona</div>${rows}</div>
+
+       <div class="zone ticket" style="left:80px;top:996px;width:808px;--rot:-1deg">
+         <div class="tape tl"></div><span class="tag">a continuación</span><div class="next-t">${LUN.esc(next)}</div></div>`;
+  }
+
+  /* ---------- ESCENA: VOTING ---------- */
+  function renderVoting(){
+    const v = state.ev && state.ev.vote;
+    if(!v){ placeholder('EL PUEBLO DECIDE','esperando a que se abra la votación')(); return; }
+    const total=v.total||0; const maxC=Math.max(0,...v.options.map(o=>o.count));
+    const n=v.options.length; const w=n<=2?560:(n===3?452:366); const gap=44;
+    const startL=(1920-(n*w+(n-1)*gap))/2;
+    const cards=v.options.map((o,i)=>{
+      const acc=gameColor(o.label); const lead=total>0&&o.count===maxC&&o.count>0;
+      const pct=total?Math.round(o.count/total*100):0;
+      // Puntos entrando uno a uno con stagger
+      const dots=Array.from({length:Math.min(o.count,14)}).map((_,di)=>`<span class="vdot vdot-enter" style="background:${acc};--vi:${di*60}ms"></span>`).join('');
+      return `<div class="vote-card ${lead?'glow active-focus':''}" style="left:${startL+i*(w+gap)}px;width:${w}px;--rot:${LUN.rot('vc'+i,2.2)};--acc:${acc};--ci:${i*100}ms">
+        ${lead?'<div class="va-gana">va ganando</div>':''}<div class="vc-tape"></div>
+        <div class="vc-name">${LUN.esc(o.label)}</div>
+        <div class="vc-dots">${dots||'<span class="vc-none">sin votos aún</span>'}</div>
+        <div class="vc-bar"><span class="vbar-grow" style="width:${pct}%;background:${acc};--vi:${i*150+200}ms"></span></div>
+        <div class="vc-count"><b>${o.count}</b> ${o.count===1?'voto':'votos'} · ${pct}%</div></div>`;
+    }).join('');
+    const closed = v.open===false;
+    $scene.innerHTML =
+      sparkle()+cut('dark-rose',-12,812,300,-9,2)+cut('skeleton-key',1706,150,150,18,2)+cut('compass',64,160,118,-12,2)+
+      extra('soft-hearts.png',306,224,82,-12,2,'soft')+
+      `<div class="zone" style="left:0;top:46px;width:1920px;text-align:center">
+        <div style="font-family:var(--mono);letter-spacing:.5em;color:var(--ambar);text-transform:uppercase;font-size:20px">✦ ${closed?'el pueblo ha decidido':'el pueblo decide'} ✦</div>
+        <div style="font-family:var(--display);color:var(--crema);font-size:88px;line-height:.85;text-transform:uppercase;margin-top:10px;text-shadow:0 5px 0 rgba(0,0,0,.5),0 18px 36px rgba(0,0,0,.6)">${LUN.esc(v.title||'¿A QUÉ JUGAMOS?')}</div></div>
+      <div class="zone" style="left:0;top:336px;width:1920px">${cards}</div>
+      <div class="zone hand" style="left:0;top:880px;width:1920px;text-align:center;font-size:32px;color:var(--crema);transform:rotate(-1deg);text-shadow:0 2px 6px rgba(0,0,0,.6)">${closed?'¡preparaos!':'vota desde tu móvil ✦'}</div>`;
+  }
+
+  /* ---------- ESCENA: LOADING / TELETRANSPORTE ---------- */
+  function renderLoading(){
+    const g = currentGameName(); const acc = gameColor(g);
+    tvToneRich('phase');
+    $scene.innerHTML =
+      sparkle()+extra('moon.png',1460,160,185,-4,1,'backdrop')+
+      `<div class="warp" style="color:${acc}"></div>
+       <div class="zone" style="left:0;top:0;width:1920px;height:1080px;display:grid;place-content:center;text-align:center">
+         <div class="load-kick" style="animation:card-enter-anim 500ms both">preparaos · nos vamos a…</div>
+         <div class="load-game anim-zoom" style="color:${acc}">${LUN.esc(g)}</div>
+         <div class="load-bar load-bar-wrap" style="animation:card-enter-anim 500ms .3s both"><span style="background:${acc}"></span></div>
+         <div class="load-sub" style="animation:card-enter-anim 500ms .5s both">teletransportándonos al juego ✦</div>
+       </div>`;
+  }
+
+  /* ============================================================
+     GAME INTRO v2 — secuencias cinemáticas por juego
+     Cada intro = línea de tiempo en actos. No tarjetas, no menús.
+     ============================================================ */
+  let _introToken = 0;        // aborta cualquier intro previa
+  let _introLastSig = null;   // evita re-disparar la misma intro
+  function _abortIntro(){ _introToken++; _introLastSig = null; }
+
+  function renderGameIntro(){
+    const g = currentGameName(); const k = gameKey(g);
+    const cfg = (k && GAMES[k]) || { c:'#c98cf2', tag:'', how:'', tv:'—', mob:'—' };
+    const sig = 'GAME_INTRO::'+k;
+    if(_introLastSig === sig) return;  // idempotente: no reiniciar al repintar
+    _introLastSig = sig;
+    const token = ++_introToken;
+    const wait = (sec) => new Promise(r=>setTimeout(()=>{ if(token===_introToken) r(); }, sec*1000));
+
+    const map = {
+      'CASO CERRADO':    introCaso,
+      'EL IMPOSTOR':     introImpostor,
+      'CONTRABANDO':     introContrabando,
+      'PLANO SECUENCIA': introPlano,
+      'EL MENTIROSO':    introMentiroso,
+      'EL PINTAMONAS':   introPintamonas,
+      'ÚLTIMO EXAMEN':   introFinal,
+    };
+    const fn = map[k] || introGeneric;
+    // limpiar y arrancar línea de tiempo
+    $scene.innerHTML = '';
+    fn(g, cfg, { wait, token, alive: ()=> token === _introToken });
+  }
+
+  /* ---------- helpers de orquestación ---------- */
+  function igSetStage(html){
+    // crossfade entre actos: deja el viejo desvaneciéndose mientras entra el nuevo
+    const old = $scene.querySelector('.ig-stage');
+    if(old){ old.classList.remove('is-in'); old.classList.add('is-out'); setTimeout(()=>old.remove(), 460); }
+    const wrap = document.createElement('div');
+    wrap.className = 'ig-stage is-in';
+    wrap.innerHTML = html;
+    $scene.appendChild(wrap);
+    return wrap;
+  }
+  function igFlash(){
+    const w = document.createElement('div'); w.className='ch-wipe';
+    $scene.appendChild(w); setTimeout(()=>w.remove(), 1100);
+    const s = document.createElement('div'); s.className='ch-static';
+    $scene.appendChild(s); setTimeout(()=>s.remove(), 400);
+  }
+  // Bloque grande título + subtítulo épico
+  function igTitleCard(color, kicker, title, sub){
+    return `<div class="ig-titanic" style="color:${color}">
+              <div class="kk">${LUN.esc(kicker||'')}</div>
+              <div class="tt">${LUN.esc(title)}</div>
+              ${sub?`<div class="sub" style="color:#f3eedb">${LUN.esc(sub)}</div>`:''}
+            </div>`;
+  }
+  // Countdown 3-2-1
+  async function igCountdown(color, ctx){
+    for(const n of ['3','2','1']){
+      if(!ctx.alive()) return;
+      igSetStage(`<div class="ig-cd"><div class="n" style="color:${color}">${n}</div></div>`);
+      await ctx.wait(0.95);
+    }
+  }
+
+  /* ---------- 1) CASO CERRADO ---------- */
+  async function introCaso(g, cfg, ctx){
+    const caseNo = 100 + Math.floor(LUN.rand('caso')*899);
+    const caseName = (cfg.tag && cfg.tag.length>4) ? cfg.tag : 'El expediente está cerrado';
+    // Acto 1 — Acceso restringido
+    igFlash();
+    igSetStage(`<div class="ig-caso"><div class="vault"></div><div class="crt"></div>
+      <div class="restrict">ACCESO RESTRINGIDO</div>
+      <div style="position:absolute;top:60px;left:60px;font-family:var(--mono);color:#9aff9a;letter-spacing:.4em;font-size:18px">// CARGANDO ARCHIVO ${caseNo}</div>
+      <div style="position:absolute;bottom:60px;right:60px;font-family:var(--mono);color:#e8be3e;letter-spacing:.4em;font-size:14px">CONFIDENCIAL · USO INTERNO</div>
+    </div>`);
+    await ctx.wait(1.8);
+    // Acto 2 — Documentos volando
+    let pps = '';
+    for(let i=0;i<7;i++){
+      const x0 = (-80 + LUN.rand('cx'+i)*60).toFixed(0)+'vw';
+      const y0 = (-30 + LUN.rand('cy'+i)*30).toFixed(0)+'vh';
+      const x1 = (-30 + LUN.rand('dx'+i)*60).toFixed(0)+'vw';
+      const y1 = (-20 + LUN.rand('dy'+i)*40).toFixed(0)+'vh';
+      const r1 = ((LUN.rand('dr'+i)-.5)*60).toFixed(0)+'deg';
+      const d = (i*0.08).toFixed(2);
+      pps += `<div class="pp" style="left:50%; top:50%; margin:-260px 0 0 -190px;
+        --x0:${x0};--y0:${y0};--x1:${x1};--y1:${y1};--r0:-40deg;--r1:${r1};
+        animation-delay:${d}s"></div>`;
+    }
+    igSetStage(`<div class="ig-caso"><div class="vault"></div><div class="crt"></div>
+      <div class="papers">${pps}</div>
+      <div style="position:absolute;left:60px;bottom:60px;font-family:var(--mono);color:#ff4040;font-size:22px;letter-spacing:.3em">EVIDENCIAS · ${(LUN.rand('ev')*40+12)|0}</div>
+    </div>`);
+    await ctx.wait(1.6);
+    // Acto 3 — Carpeta cae y se sella
+    igSetStage(`<div class="ig-caso"><div class="vault"></div><div class="crt"></div>
+      <div class="folder">
+        <div class="tab"></div>
+        <div class="code">N.º ${caseNo} · ${new Date().getFullYear()}</div>
+        <div class="ttl">EXPEDIENTE</div>
+        <div class="stmp">CASO CERRADO</div>
+        <div style="position:absolute;left:80px;bottom:80px;right:240px;font-family:var(--mono);font-size:20px;color:#3a2a10;letter-spacing:2px;line-height:1.6">
+          ASUNTO: ${LUN.esc(caseName).toUpperCase()}<br>
+          ESTADO: PENDIENTE DE VEREDICTO<br>
+          JURADO: VOSOTROS
+        </div>
+      </div>
+    </div>`);
+    await ctx.wait(2.0);
+    // Acto 4 — Title slam
+    igFlash();
+    igSetStage(`<div class="ig-caso"><div class="vault"></div><div class="crt"></div>
+      ${igTitleCard('#ffd34d','expediente abierto', g, caseName)}
+    </div>`);
+    await ctx.wait(2.4);
+    // Acto 5 — Countdown
+    await igCountdown('#ffd34d', ctx);
+  }
+
+  /* ---------- 2) EL IMPOSTOR ---------- */
+  async function introImpostor(g, cfg, ctx){
+    const ps = (state.players||[]).slice(0,8).map(p => (p.name||'').toUpperCase());
+    while(ps.length<6) ps.push(['GHOST','ECHO','NOVA','ZERO','RAVEN','ORION','LUNA','KAI'][ps.length]);
+    // Acto 1 — escaneo
+    igFlash();
+    igSetStage(`<div class="ig-impostor"><div class="scanmap"></div><div class="crthor"></div>
+      <div style="position:absolute;top:60px;left:60px;font-family:var(--mono);color:#7cffba;letter-spacing:.4em;font-size:18px">// ESCANEO BIOMÉTRICO INICIADO</div>
+      <div style="position:absolute;bottom:60px;right:60px;font-family:var(--mono);color:#7cffba;letter-spacing:.4em;font-size:14px">PROTOCOLO 7-Σ</div>
+    </div>`);
+    await ctx.wait(1.2);
+    // Acto 2 — roster apareciendo
+    const rows = ps.map((nm,i)=>`<div class="row" style="animation-delay:${(i*0.18).toFixed(2)}s">
+      <div class="ok">✓</div><div class="nm">${LUN.esc(nm)}</div>
+      <div style="font-size:14px;letter-spacing:.3em;opacity:.6">ID ${(1000+i*37).toString(16).toUpperCase()}</div>
+    </div>`).join('');
+    igSetStage(`<div class="ig-impostor"><div class="scanmap"></div><div class="crthor"></div>
+      <div class="roster"><h4>// IDENTIFICANDO TRIPULACIÓN</h4>${rows}</div>
+    </div>`);
+    await ctx.wait(Math.max(1.8, ps.length*0.18 + 0.4));
+    // Acto 3 — uno se corrompe
+    const badIdx = 2 + Math.floor(LUN.rand('imp')*(ps.length-2));
+    const rows2 = ps.map((nm,i)=>{
+      const corrupt = i===badIdx;
+      const dn = corrupt ? '▓▓▓▓▓▓▓' : nm;
+      const cls = corrupt ? 'row bad' : 'row';
+      return `<div class="${cls}"><div class="ok">${corrupt?'!':'✓'}</div>
+        <div class="nm">${dn}</div>
+        <div style="font-size:14px;letter-spacing:.3em;opacity:.6">${corrupt?'ERROR':'OK'}</div></div>`;
+    }).join('');
+    igSetStage(`<div class="ig-impostor"><div class="scanmap"></div><div class="crthor"></div><div class="alert"></div>
+      <div class="roster" style="border-color:#ff3050"><h4 style="color:#ff5070">// ANOMALÍA DETECTADA</h4>${rows2}</div>
+    </div>`);
+    await ctx.wait(1.6);
+    // Acto 4 — pantallazo de aviso
+    igFlash();
+    igSetStage(`<div class="ig-impostor"><div class="scanmap"></div><div class="alert"></div>
+      <div class="warn">INTRUSO</div>
+    </div>`);
+    await ctx.wait(1.1);
+    // Acto 5 — title slam
+    igSetStage(`<div class="ig-impostor"><div class="scanmap"></div>
+      ${igTitleCard('#ff5070','uno no pertenece aquí', g, 'sospechad · votad · descubridlo')}
+    </div>`);
+    await ctx.wait(2.2);
+    await igCountdown('#ff5070', ctx);
+  }
+
+  /* ---------- 3) CONTRABANDO ---------- */
+  async function introContrabando(g, cfg, ctx){
+    // Acto 1 — radar barriendo + HUD
+    igFlash();
+    let pings = '';
+    for(let i=0;i<5;i++){
+      const x=(20+LUN.rand('px'+i)*60).toFixed(1), y=(20+LUN.rand('py'+i)*60).toFixed(1);
+      const d=(LUN.rand('pd'+i)*1.2).toFixed(2);
+      pings += `<div class="ping" style="left:${x}%;top:${y}%;animation-delay:${d}s"></div>`;
+    }
+    const coord = `41°${(LUN.rand('la')*60|0).toString().padStart(2,'0')}'N · 2°${(LUN.rand('lo')*60|0).toString().padStart(2,'0')}'E`;
+    igSetStage(`<div class="ig-contra"><div class="grid"></div>
+      <div class="hud"><span>OP-${(LUN.rand('op')*9000+1000|0)} · ${coord}</span><span class="red">● TRANSMITIENDO</span></div>
+      <div class="radar"></div><div class="pings">${pings}</div>
+    </div>`);
+    await ctx.wait(1.8);
+    // Acto 2 — sellos cayendo
+    igSetStage(`<div class="ig-contra"><div class="grid"></div>
+      <div class="hud"><span>CARGAMENTO LOCALIZADO</span><span class="red">● ALERTA</span></div>
+      <div class="radar"></div>
+      <div class="stamp" style="top:18%;left:14%;animation-delay:.0s">CLASIFICADO</div>
+      <div class="stamp" style="top:28%;right:14%;animation-delay:.25s;color:#ffb84d;border-color:#ffb84d;transform:rotate(6deg)">URGENTE</div>
+      <div class="stamp" style="bottom:24%;left:18%;animation-delay:.5s;color:#9dff5a;border-color:#9dff5a">AUTORIZADO</div>
+    </div>`);
+    await ctx.wait(1.6);
+    // Acto 3 — briefing
+    igSetStage(`<div class="ig-contra"><div class="grid"></div>
+      <div class="hud"><span>OPERACIÓN EN CURSO</span><span class="red">● VIVO</span></div>
+      <div class="radar"></div>
+      <div class="briefing">
+        <div class="ttl">// BRIEFING</div>
+        TRANSPORTAD LA MERCANCÍA<br>SIN QUE LA TV OS PILLE
+      </div>
+    </div>`);
+    await ctx.wait(1.9);
+    // Acto 4 — title slam
+    igFlash();
+    igSetStage(`<div class="ig-contra"><div class="grid"></div>
+      ${igTitleCard('#9dff5a','operación encubierta', g, 'sin huellas · sin testigos')}
+    </div>`);
+    await ctx.wait(2.2);
+    await igCountdown('#9dff5a', ctx);
+  }
+
+  /* ---------- 4) PLANO SECUENCIA ---------- */
+  async function introPlano(g, cfg, ctx){
+    // Acto 1 — claqueta
+    const take = (LUN.rand('tk')*9+1|0);
+    const scene = (LUN.rand('sc')*40+1|0).toString().padStart(2,'0');
+    igFlash();
+    igSetStage(`<div class="ig-plano"><div class="black"></div>
+      <div class="slate">
+        <div class="stripes"></div>
+        <div class="rows" style="margin-top:14px">
+          <div><b>PROD.</b> LA ÚLTIMA NOCHE</div>
+          <div><b>SCENE</b> ${scene}</div>
+          <div><b>TAKE</b> ${take}</div>
+          <div><b>DIR.</b> VOSOTROS</div>
+          <div><b>DATE</b> ${new Date().toLocaleDateString('es-ES')}</div>
+        </div>
+      </div>
+    </div>`);
+    await ctx.wait(1.6);
+    // Acto 2 — ACCIÓN
+    igFlash();
+    igSetStage(`<div class="ig-plano"><div class="black"></div>
+      <div class="accion">¡ACCIÓN!</div>
+    </div>`);
+    await ctx.wait(1.2);
+    // Acto 3 — film reels + polaroids relampagueando
+    let pols=''; for(let i=0;i<8;i++){
+      const r = ((LUN.rand('pr'+i)-.5)*16).toFixed(1);
+      const d = (i*0.12).toFixed(2);
+      const hue = (i*42|0);
+      pols += `<div class="pol" style="--r:${r}deg; animation-delay:${d}s; background-image:linear-gradient(${(i*47)|0}deg, hsl(${hue},60%,30%), hsl(${(hue+60)%360},70%,55%))"></div>`;
+    }
+    igSetStage(`<div class="ig-plano">
+      <div class="reel top"></div><div class="reel bot"></div>
+      <div class="frames">${pols}</div>
+    </div>`);
+    await ctx.wait(1.8);
+    // Acto 4 — title slam
+    igFlash();
+    igSetStage(`<div class="ig-plano"><div class="black" style="background:#0a0810"></div>
+      <div class="reel top"></div><div class="reel bot"></div>
+      ${igTitleCard('#fff','toma única · cero cortes', g, 'rodad la escena como si fuese cine')}
+    </div>`);
+    await ctx.wait(2.4);
+    await igCountdown('#fff', ctx);
+  }
+
+  /* ---------- 5) EL PINTAMONAS ---------- */
+  async function introPintamonas(g, cfg, ctx){
+    const palette = ['#ff3a8a','#3a86ff','#aec53a','#ffd34d','#c98cf2','#ff6b35','#23c2a9'];
+    // Acto 1 — lienzo en blanco
+    igFlash();
+    igSetStage(`<div class="ig-pinta">
+      <div style="position:absolute;inset:0;background:
+        radial-gradient(circle at 50% 50%, #fff 70%, #ede0c8);"></div>
+      <div style="position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-family:var(--hand);
+        font-size:96px;color:#1a140a;letter-spacing:2px">empieza la obra</div>
+    </div>`);
+    await ctx.wait(1.1);
+    // Acto 2 — explosión de pintura
+    let sp=''; for(let i=0;i<10;i++){
+      const x=(LUN.rand('sx'+i)*100).toFixed(1), y=(LUN.rand('sy'+i)*100).toFixed(1);
+      const s=(180+LUN.rand('ss'+i)*220)|0;
+      const c=palette[i%palette.length];
+      const d=(i*0.06).toFixed(2);
+      sp += `<div class="splat" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;background:${c};margin-left:-${s/2}px;margin-top:-${s/2}px;animation-delay:${d}s"></div>`;
+    }
+    igSetStage(`<div class="ig-pinta"><div style="position:absolute;inset:0;background:#fff7e8"></div>${sp}</div>`);
+    await ctx.wait(1.4);
+    // Acto 3 — garabatos SVG dibujándose + stickers
+    const svg = `
+      <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="none">
+        <path class="doodle" d="M120,800 C 400,400 700,950 1000,500 S 1700,800 1820,300" stroke="${palette[0]}" stroke-width="22" fill="none" stroke-linecap="round" style="animation-delay:.0s"/>
+        <path class="doodle" d="M200,200 Q 600,600 1100,180 T 1880,520" stroke="${palette[1]}" stroke-width="18" fill="none" stroke-linecap="round" style="animation-delay:.25s"/>
+        <path class="doodle" d="M80,560 Q 500,100 950,640 T 1860,140" stroke="${palette[3]}" stroke-width="16" fill="none" stroke-linecap="round" style="animation-delay:.5s"/>
+      </svg>`;
+    const stks = ['⭐','✨','💥','🌈','🎨','✏️','🖍️','🎉']
+      .map((e,i)=>`<div class="sticker" style="left:${(8+i*11)}%;top:${(10+(i%4)*22)}%;--r:${((LUN.rand('rs'+i)-.5)*40).toFixed(0)}deg;animation-delay:${(0.4+i*0.08).toFixed(2)}s">${e}</div>`).join('');
+    igSetStage(`<div class="ig-pinta"><div style="position:absolute;inset:0;background:#fff7e8"></div>
+      ${svg}${stks}</div>`);
+    await ctx.wait(1.6);
+    // Acto 4 — title slam (sobre lienzo lleno)
+    igFlash();
+    igSetStage(`<div class="ig-pinta">
+      <div style="position:absolute;inset:0;background:#fff7e8"></div>
+      <div class="marker" style="--c:${palette[0]};top:38%"></div>
+      <div class="marker" style="--c:${palette[2]};top:55%;animation-delay:.15s"></div>
+      ${igTitleCard('#1a140a','garabato en directo', g, 'dibuja rápido · adivina antes')}
+    </div>`);
+    await ctx.wait(2.2);
+    await igCountdown('#ff3a8a', ctx);
+  }
+
+  /* ---------- 6) EL MENTIROSO ---------- */
+  async function introMentiroso(g, cfg, ctx){
+    // Acto 1 — sala oscura
+    igFlash();
+    igSetStage(`<div class="ig-mentir">
+      <div class="lamp"></div><div class="table"></div><div class="smoke"></div>
+      <div style="position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font-family:var(--serif);font-style:italic;color:#e8c075;font-size:42px;letter-spacing:6px;text-shadow:0 4px 18px rgba(0,0,0,.8)">se reparten las cartas...</div>
+    </div>`);
+    await ctx.wait(1.6);
+    // Acto 2 — cartas repartidas
+    const ncards = 5;
+    let cards = '';
+    for(let i=0;i<ncards;i++){
+      const tx = ((i - (ncards-1)/2) * 170).toFixed(0)+'px';
+      const ty = (((LUN.rand('cy'+i)-.5)*20)).toFixed(0)+'px';
+      const rr = ((LUN.rand('cr'+i)-.5)*18).toFixed(0)+'deg';
+      const d = (i*0.12).toFixed(2);
+      cards += `<div class="deal" style="--tx:${tx};--ty:${ty};--rr:${rr};animation-delay:${d}s"></div>`;
+    }
+    let chips = '';
+    const cc = ['#c0392b','#2980b9','#27ae60','#f1c40f','#8e44ad'];
+    for(let i=0;i<6;i++){
+      chips += `<div class="chip" style="--c:${cc[i%cc.length]};animation-delay:${(i*0.08).toFixed(2)}s"></div>`;
+    }
+    igSetStage(`<div class="ig-mentir">
+      <div class="lamp"></div><div class="table"></div><div class="smoke"></div>
+      ${cards}
+      <div class="chips">${chips}</div>
+    </div>`);
+    await ctx.wait(1.8);
+    // Acto 3 — letrero de neón BLUFF
+    igSetStage(`<div class="ig-mentir">
+      <div class="lamp"></div><div class="table"></div><div class="smoke"></div>
+      ${cards}<div class="chips">${chips}</div>
+      <div class="bluff">BLUFF</div>
+    </div>`);
+    await ctx.wait(1.5);
+    // Acto 4 — title slam
+    igFlash();
+    igSetStage(`<div class="ig-mentir">
+      <div class="lamp"></div><div class="table"></div><div class="smoke"></div>
+      ${igTitleCard('#ffd34d','nadie dice la verdad', g, 'mentid bonito · mentid rápido')}
+    </div>`);
+    await ctx.wait(2.3);
+    await igCountdown('#ffd34d', ctx);
+  }
+
+  /* ---------- 7) ÚLTIMO EXAMEN ---------- */
+  async function introFinal(g, cfg, ctx){
+    // Acto 1 — focos encendiéndose en plató negro
+    igFlash();
+    igSetStage(`<div class="ig-final" style="background:#02030a">
+      <div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="spot s4"></div>
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--mono);letter-spacing:1em;color:#ffd34d;font-size:24px;text-transform:uppercase;opacity:.0;animation:ig-kk 1.2s .3s ease forwards">esto es el final</div>
+    </div>`);
+    await ctx.wait(2.0);
+    // Acto 2 — telón se abre revelando plató + rosco
+    const letters = 'ABCDEFGHIJLMNÑOPQRSTUVZ'.split('');
+    let LL=''; letters.forEach((L,i)=>{
+      const a = (i/letters.length)*Math.PI*2 - Math.PI/2;
+      const x = 310 + Math.cos(a)*270, y = 310 + Math.sin(a)*270;
+      LL += `<div class="L" style="left:${x}px;top:${y}px;animation-delay:${(i*0.05).toFixed(2)}s">${L}</div>`;
+    });
+    igSetStage(`<div class="ig-final">
+      <div class="stage"></div>
+      <div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="spot s4"></div>
+      <div class="rosco">${LL}</div>
+      <div class="curtains"></div>
+    </div>`);
+    await ctx.wait(2.4);
+    // Acto 3 — marcador / promoción
+    igSetStage(`<div class="ig-final">
+      <div class="stage"></div>
+      <div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="spot s4"></div>
+      <div class="rosco">${LL}</div>
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center">
+        <div style="font-family:var(--mono);letter-spacing:.6em;color:#fff;font-size:22px;opacity:.8">EL GRAN CIERRE</div>
+        <div style="font-family:var(--display-chrome);color:#ffd34d;font-size:200px;line-height:.9;margin-top:18px;text-shadow:0 0 60px #ffd34d, 0 8px 0 rgba(0,0,0,.6)">${LUN.esc(g)}</div>
+      </div>
+      <div class="promo">PROMOCIÓN 2022 — 2026</div>
+    </div>`);
+    await ctx.wait(2.8);
+    // Acto 4 — title slam grande
+    igFlash();
+    igSetStage(`<div class="ig-final">
+      <div class="stage"></div>
+      <div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="spot s4"></div>
+      ${igTitleCard('#ffd34d','batalla final', g, 'una palabra por letra · que gane el mejor')}
+      <div class="promo">PROMOCIÓN 2022 — 2026</div>
+    </div>`);
+    await ctx.wait(2.4);
+    await igCountdown('#ffd34d', ctx);
+  }
+
+  /* ---------- fallback genérico (no debería usarse) ---------- */
+  async function introGeneric(g, cfg, ctx){
+    igFlash();
+    igSetStage(`<div style="position:absolute;inset:0;background:#0a0a12">
+      ${igTitleCard(cfg.c||'#c98cf2','ahora se juega', g, cfg.tag||'')}
+    </div>`);
+    await ctx.wait(2.4);
+    await igCountdown(cfg.c||'#c98cf2', ctx);
+  }
+
+  function tvRemainingText(endsAt){
+    if(!endsAt) return '';
+    const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    return String(left).padStart(2,'0');
+  }
+
+  let tvImpClock = null;
+  let tvImpLastTick = null;
+  function updateTvImpostorClock(endsAt){
+    const el = document.getElementById('imp-tv-countdown');
+    const ring = document.getElementById('imp-tv-ring');
+    const timer = document.querySelector('.cine-timer');
+    if(!el || !endsAt) return;
+    const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    el.textContent = String(left).padStart(2,'0');
+    const total = Number(el.dataset.total || 10);
+    const pct = Math.max(0, Math.min(1, left / total));
+
+    // Anillo SVG progress
+    if(ring){
+      const circumference = 2 * Math.PI * 151; // r=151 para viewBox 360
+      const offset = circumference * (1 - pct);
+      const prog = ring.querySelector('.ct-progress');
+      if(prog){
+        prog.style.strokeDasharray = circumference;
+        prog.style.strokeDashoffset = offset;
+        // Color del anillo según urgencia
+        if(left <= 3) prog.style.stroke = '#ff3030';
+        else if(left <= 5) prog.style.stroke = '#ff9b5f';
+        else prog.style.stroke = '#ff6b5f';
+      }
+    }
+
+    // Estados de urgencia en el wrapper
+    if(timer){
+      timer.classList.toggle('urgent', left <= 5 && left > 3);
+      timer.classList.toggle('critical', left <= 3);
+    }
+
+    // Flash de urgencia
+    if(left > 0 && left <= 3 && left !== tvImpLastTick){
+      tvImpLastTick = left;
+      tvTone('tick');
+      urgencyFlash();
+      tvToneRich(left === 1 ? 'warn' : 'tick');
+    }
+  }
+  function tvImpostorTotal(status, gs){
+    if(status === 'IMPOSTOR_DISCUSSION') return 60;
+    if(status === 'IMPOSTOR_VOTING') return gs.tiebreak ? 20 : 30;
+    if(status === 'IMPOSTOR_TURN_BRIEF') return 3;
+    if(status === 'IMPOSTOR_TURN_RESULT') return 2;
+    return 10;
+  }
+
+  function renderImpostorTV(gs){
+    clearInterval(tvImpClock);
+    tvImpClock = null;
+    tvImpLastTick = null;
+    const status = gs.status || gs.phase || 'IMPOSTOR_LOBBY';
+
+    // =============================================
+    // EXPULSIÓN: escena exclusiva e intransferible
+    // =============================================
+    if(status === 'IMPOSTOR_ELIMINATION' && gs.pendingElimination){
+      const elim = gs.pendingElimination;
+      tvToneRich('eliminate');
+      // Flash inicial
+      const flash = document.createElement('div');
+      flash.style.cssText='position:absolute;inset:0;z-index:99;background:#fff;pointer-events:none;animation:none';
+      document.querySelector('.tv-stage').appendChild(flash);
+      setTimeout(()=>flash.remove(), 200);
+      $scene.innerHTML = `
+        <div id="elimination-scene">
+          <div class="elim-bg-pulse"></div>
+          <div class="elim-scanlines"></div>
+          <div class="elim-vignette"></div>
+          <div style="position:absolute;top:60px;left:50%;transform:translateX(-50%);font-family:var(--mono);letter-spacing:.6em;color:rgba(255,100,80,.8);font-size:22px;text-transform:uppercase;text-align:center">
+            — expulsado —
+          </div>
+          <div class="elim-name-wrap" style="flex-direction:column;gap:24px">
+            <div class="elim-name-big">${LUN.esc((elim.name||'?').toUpperCase())}</div>
+            <div class="elim-stamp-text">ELIMINADO</div>
+          </div>
+          <div style="position:absolute;bottom:80px;left:50%;transform:translateX(-50%);text-align:center;color:rgba(255,150,130,.6);font-family:var(--mono);font-size:18px;letter-spacing:.3em">
+            ${gs.pendingElimination.isImpostor ? '⚠ era el impostor' : 'inocente expulsado'}
+          </div>
+        </div>`;
+      return;
+    }
+    const copy = {
+      IMPOSTOR_LOBBY:['FASE DE PREPARACION','Los jugadores se estan sentando en la mesa.'],
+      IMPOSTOR_GENERATING:['SINCRONIZANDO PARTIDA','La noche elige una palabra y una coartada.'],
+      IMPOSTOR_ROLE_REVEAL:['ROLES REPARTIDOS','Cada movil tiene ya su secreto.'],
+      IMPOSTOR_TURN_BRIEF:['SIGUIENTE DECLARACION',`${gs.currentTurn?.name || 'Alguien'} se prepara para hablar.`],
+      IMPOSTOR_TURN_ACTIVE:['LE TOCA A',`${gs.currentTurn?.name || 'Jugador'}`],
+      IMPOSTOR_TURN_RESULT:['DECLARACION CERRADA','La sala guarda silencio un instante.'],
+      IMPOSTOR_DISCUSSION:['DEBATE ABIERTO','Comparad pistas. No digais la palabra exacta.'],
+      IMPOSTOR_VOTING:['VOTACION ABIERTA', gs.tiebreak ? 'Desempate. Solo cuentan los sospechosos empatados.' : 'Cada movil emite una acusacion.'],
+      IMPOSTOR_VOTE_RESULTS:['VOTOS SELLADOS','La mesa esta contando acusaciones.'],
+      IMPOSTOR_ELIMINATION:['EXPULSION', gs.pendingElimination ? `${gs.pendingElimination.name} abandona la mesa.` : 'Nadie queda expulsado esta vez.'],
+      IMPOSTOR_CHECK_WIN:['VEREDICTO','Comprobando si la mentira sigue viva.'],
+      IMPOSTOR_ROUND_END:['NUEVA RONDA','Los supervivientes vuelven a declarar.'],
+      IMPOSTOR_GAME_END:['FIN DE PARTIDA', gs.winner === 'normals' ? `Ganan los normales. Palabra: ${gs.word || '-'}` : `Ganan los impostores. Pista: ${gs.hint || '-'}`],
+    };
+
+    // =============================================
+    // FIN DE PARTIDA: escena de victoria exclusiva
+    // =============================================
+    if(status === 'IMPOSTOR_GAME_END'){
+      const normalsWin = gs.winner === 'normals';
+      tvToneRich('victory');
+
+      if(normalsWin){
+        // — VICTORIA DE LOS NORMALES —
+        // Verde oscuro, red alert terminado, alivio + triunfo
+        const survivors = players().filter(p => {
+          const elimIds = new Set((gs.eliminated||[]).map(e=>e.id));
+          return !elimIds.has(p.id);
+        });
+        const survivorTags = survivors.map((p,i) =>
+          `<div style="opacity:0;animation:win-player-in 500ms ${200+i*80}ms cubic-bezier(.2,.9,.25,1.1) forwards;
+            font-family:var(--display-alt);font-size:32px;text-transform:uppercase;
+            color:#b8ffcc;text-shadow:0 0 18px rgba(100,255,150,.5);
+            padding:8px 20px;border-bottom:2px solid rgba(100,255,150,.3)">${LUN.esc(p.name||'?')}</div>`
+        ).join('');
+
+        // Partículas verdes
+        let particles = '';
+        for(let i=0;i<40;i++){
+          const x=(Math.random()*100).toFixed(1), y=(Math.random()*100).toFixed(1);
+          const dur=(1.5+Math.random()*3).toFixed(1), del=(Math.random()*2).toFixed(2);
+          const s=(4+Math.random()*10).toFixed(0);
+          particles += `<div style="position:absolute;left:${x}%;top:${y}%;width:${s}px;height:${s}px;
+            border-radius:50%;background:rgba(100,255,150,.${(2+Math.floor(Math.random()*5))});
+            animation:win-particle ${dur}s ${del}s ease-in-out infinite alternate;
+            pointer-events:none"></div>`;
+        }
+
+        $scene.innerHTML = `
+          <style>
+            @keyframes win-bg-pulse { 0%,100%{background:radial-gradient(ellipse at 50% 40%, rgba(20,120,60,.55), rgba(0,30,15,.4) 55%, #000 100%)} 50%{background:radial-gradient(ellipse at 50% 40%, rgba(30,180,80,.7), rgba(0,40,20,.5) 55%, #000 100%)} }
+            @keyframes win-title-in { from{opacity:0;transform:scale(.3) rotate(-6deg);filter:blur(30px)} 60%{transform:scale(1.08) rotate(1deg)} to{opacity:1;transform:scale(1) rotate(0);filter:blur(0)} }
+            @keyframes win-word-in  { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+            @keyframes win-player-in{ from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:translateX(0)} }
+            @keyframes win-particle { from{transform:translateY(0) scale(1);opacity:.4} to{transform:translateY(-40px) scale(1.4);opacity:.0} }
+            @keyframes win-glow-ring { 0%,100%{box-shadow:0 0 60px rgba(60,255,120,.3),0 0 120px rgba(60,255,120,.15)} 50%{box-shadow:0 0 100px rgba(60,255,120,.55),0 0 200px rgba(60,255,120,.25)} }
+            @keyframes win-scan { from{background-position:0 0} to{background-position:0 -60px} }
+            @keyframes win-stamp-in { from{opacity:0;transform:rotate(-6deg) scale(3)} to{opacity:1;transform:rotate(-6deg) scale(1)} }
+          </style>
+          <div style="position:absolute;inset:0;background:#000;animation:win-bg-pulse 2.4s ease-in-out infinite"></div>
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(60,255,120,.04) 0 1px,transparent 1px 5px);animation:win-scan 4s linear infinite;pointer-events:none"></div>
+          <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">${particles}</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 35%,rgba(0,0,0,.75) 100%);pointer-events:none"></div>
+
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;z-index:4">
+
+            <div style="font-family:var(--mono);letter-spacing:.55em;color:rgba(100,255,150,.7);font-size:20px;text-transform:uppercase;
+              opacity:0;animation:win-word-in 500ms .05s ease both">el impostor ha sido descubierto</div>
+
+            <div style="font-family:var(--display-chrome);font-size:220px;line-height:.82;text-transform:uppercase;text-align:center;
+              color:#fff;text-shadow:0 0 120px rgba(60,255,120,.6),0 0 40px rgba(60,255,120,.4),0 8px 0 rgba(0,0,0,.7);
+              opacity:0;animation:win-title-in 700ms .1s cubic-bezier(.1,.85,.2,1.2) forwards">
+              GANAN<br><span style="color:#4dff8a">LOS NORMALES</span>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:24px;opacity:0;animation:win-word-in 500ms .6s ease both">
+              <div style="height:2px;width:80px;background:rgba(100,255,150,.4)"></div>
+              <div style="font-family:var(--mono);font-size:22px;letter-spacing:.35em;color:rgba(100,255,150,.8);text-transform:uppercase">
+                la palabra era
+              </div>
+              <div style="height:2px;width:80px;background:rgba(100,255,150,.4)"></div>
+            </div>
+
+            <div style="font-family:var(--display-chrome);font-size:110px;color:#4dff8a;letter-spacing:8px;text-transform:uppercase;
+              text-shadow:0 0 60px rgba(60,255,120,.7),0 4px 0 rgba(0,0,0,.6);
+              opacity:0;animation:win-title-in 600ms .8s cubic-bezier(.2,.9,.25,1.1) forwards">
+              ${LUN.esc((gs.word||'???').toUpperCase())}
+            </div>
+
+            ${survivors.length ? `
+            <div style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;max-width:1200px;margin-top:8px">
+              ${survivorTags}
+            </div>` : ''}
+
+          </div>
+
+          <div style="position:absolute;top:52px;right:80px;z-index:5;
+            font-family:var(--display-alt);font-size:54px;color:#ff3050;border:6px solid #ff3050;
+            padding:12px 26px;letter-spacing:4px;text-transform:uppercase;
+            opacity:0;animation:win-stamp-in 400ms 1.1s cubic-bezier(.1,.85,.2,1.3) forwards;
+            transform:rotate(-6deg)">
+            IMPOSTOR PILLADO
+          </div>`;
+
+      } else {
+        // — VICTORIA DE LOS IMPOSTORES —
+        // Rojo oscuro, caos, traición consumada
+        const impostors = (gs.eliminated||[]).filter(p=>p.isImpostor);
+        const impostorNames = impostors.map((p,i) =>
+          `<div style="opacity:0;animation:win-player-in 500ms ${300+i*100}ms cubic-bezier(.2,.9,.25,1.1) forwards;
+            font-family:var(--display-chrome);font-size:48px;text-transform:uppercase;
+            color:#ff4060;text-shadow:0 0 30px rgba(255,60,80,.7);letter-spacing:4px">${LUN.esc(p.name||'?')}</div>`
+        ).join('');
+
+        // Partículas rojas
+        let particles = '';
+        for(let i=0;i<40;i++){
+          const x=(Math.random()*100).toFixed(1), y=(Math.random()*100).toFixed(1);
+          const dur=(1.5+Math.random()*3).toFixed(1), del=(Math.random()*2).toFixed(2);
+          const s=(4+Math.random()*12).toFixed(0);
+          particles += `<div style="position:absolute;left:${x}%;top:${y}%;width:${s}px;height:${s}px;
+            border-radius:50%;background:rgba(255,60,80,.${(1+Math.floor(Math.random()*4))});
+            animation:win-particle ${dur}s ${del}s ease-in-out infinite alternate;pointer-events:none"></div>`;
+        }
+
+        $scene.innerHTML = `
+          <style>
+            @keyframes win-bg-pulse { 0%,100%{background:radial-gradient(ellipse at 50% 40%, rgba(120,10,20,.65), rgba(40,0,10,.5) 55%, #000 100%)} 50%{background:radial-gradient(ellipse at 50% 40%, rgba(200,20,40,.75), rgba(60,0,15,.6) 55%, #000 100%)} }
+            @keyframes win-title-in { from{opacity:0;transform:scale(.3) rotate(6deg);filter:blur(30px)} 60%{transform:scale(1.08) rotate(-1deg)} to{opacity:1;transform:scale(1) rotate(0);filter:blur(0)} }
+            @keyframes win-word-in  { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+            @keyframes win-player-in{ from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+            @keyframes win-particle { from{transform:translateY(0) scale(1);opacity:.4} to{transform:translateY(-50px) scale(1.6);opacity:0} }
+            @keyframes win-neon-flicker { 0%,85%,100%{opacity:1} 88%{opacity:.1} 91%{opacity:.8} 93%{opacity:.05} 96%{opacity:.9} }
+            @keyframes win-scan { from{background-position:0 0} to{background-position:0 -60px} }
+            @keyframes win-stamp-in { from{opacity:0;transform:rotate(7deg) scale(3)} to{opacity:1;transform:rotate(7deg) scale(1)} }
+            @keyframes win-glitch { 0%{transform:translate(0)} 20%{transform:translate(-3px,1px)} 40%{transform:translate(3px,-1px);filter:hue-rotate(20deg)} 60%{transform:translate(-2px,2px)} 80%{transform:translate(2px,-2px);filter:hue-rotate(-20deg)} 100%{transform:translate(0)} }
+          </style>
+          <div style="position:absolute;inset:0;background:#000;animation:win-bg-pulse 1.8s ease-in-out infinite"></div>
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,40,60,.05) 0 1px,transparent 1px 4px);animation:win-scan 2s linear infinite;pointer-events:none"></div>
+          <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">${particles}</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(0,0,0,.8) 100%);pointer-events:none"></div>
+
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;z-index:4">
+
+            <div style="font-family:var(--mono);letter-spacing:.55em;color:rgba(255,100,120,.7);font-size:20px;text-transform:uppercase;
+              opacity:0;animation:win-word-in 500ms .05s ease both">nadie los descubrió a tiempo</div>
+
+            <div style="font-family:var(--display-chrome);font-size:200px;line-height:.82;text-transform:uppercase;text-align:center;
+              color:#ff2040;text-shadow:0 0 120px rgba(255,40,60,.8),0 0 40px rgba(255,40,60,.5),0 8px 0 rgba(0,0,0,.7);
+              opacity:0;animation:win-title-in 700ms .1s cubic-bezier(.1,.85,.2,1.2) forwards;
+              animation-name:win-neon-flicker,win-title-in">
+              GANAN<br>LOS IMPOSTORES
+            </div>
+
+            ${impostorNames ? `
+            <div style="display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:center;max-width:1200px;margin-top:4px">
+              ${impostorNames}
+            </div>` : ''}
+
+            <div style="display:flex;align-items:center;gap:24px;opacity:0;animation:win-word-in 500ms .7s ease both;margin-top:8px">
+              <div style="height:2px;width:80px;background:rgba(255,60,80,.4)"></div>
+              <div style="font-family:var(--mono);font-size:22px;letter-spacing:.35em;color:rgba(255,100,120,.8);text-transform:uppercase">
+                la pista era
+              </div>
+              <div style="height:2px;width:80px;background:rgba(255,60,80,.4)"></div>
+            </div>
+
+            <div style="font-family:var(--display-chrome);font-size:90px;color:#ff4060;letter-spacing:6px;text-transform:uppercase;
+              text-shadow:0 0 60px rgba(255,40,60,.8),0 4px 0 rgba(0,0,0,.6);
+              opacity:0;animation:win-title-in 600ms .9s cubic-bezier(.2,.9,.25,1.1) forwards;
+              animation: win-glitch 400ms 1.4s steps(3) 3, win-title-in 600ms .9s cubic-bezier(.2,.9,.25,1.1) forwards">
+              "${LUN.esc((gs.hint||'???').toUpperCase())}"
+            </div>
+
+          </div>
+
+          <div style="position:absolute;top:52px;left:80px;z-index:5;
+            font-family:var(--display-alt);font-size:48px;color:#ff2040;border:6px solid #ff2040;
+            padding:12px 26px;letter-spacing:4px;text-transform:uppercase;
+            opacity:0;animation:win-stamp-in 400ms 1.2s cubic-bezier(.1,.85,.2,1.3) forwards;
+            transform:rotate(7deg)">
+            LA MENTIRA GANÓ
+          </div>`;
+      }
+
+      return;
+    }
+    const [title, detail] = copy[status] || ['EL IMPOSTOR','La partida sigue en curso.'];
+    const total = tvImpostorTotal(status, gs);
+    const timer = tvRemainingText(gs.phaseEndsAt);
+    const eliminatedIds = new Set((gs.eliminated || []).map(p=>p.id));
+    const alivePlayers = players().filter(p=>p.connected && !eliminatedIds.has(p.id));
+    const aliveTags = alivePlayers.slice(0,24).map(p=>`<span style="width:16px;height:16px;border-radius:50%;display:inline-block;background:${LUN.TEAM_COLOR[p.team]||'#e58b58'};box-shadow:0 0 16px ${LUN.TEAM_COLOR[p.team]||'#e58b58'}"></span>`).join('');
+    const tally = (gs.lastVoteTally || []).slice(0,5).map(v=>`<div style="display:flex;justify-content:space-between;gap:32px;font-family:'Space Mono';font-size:24px"><span>${LUN.esc(v.name)}</span><b>${v.count}</b></div>`).join('');
+    $scene.innerHTML = sparkle()+cut('dark-rose',-12,792,330,-9,2)+cut('moth',1515,145,120,12,2)+cut('skeleton-key',250,150,145,-18,2)+
+      `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 15%,rgba(181,68,58,.35),transparent 34%),linear-gradient(180deg,rgba(31,8,14,.92),rgba(5,4,6,.98));"></div>
+      <div class="zone" style="left:80px;top:62px;width:1760px;height:956px;display:grid;grid-template-columns:1.05fr .65fr;gap:58px;align-items:center">
+        <div style="position:relative;text-align:left">
+          <div style="font-family:'Space Mono';letter-spacing:.42em;text-transform:uppercase;color:#e58b58;font-size:28px;margin-bottom:24px">EL IMPOSTOR | RONDA ${gs.round || 1}</div>
+          <div style="font-family:'Anton';font-size:${status === 'IMPOSTOR_TURN_ACTIVE' ? 118 : 96}px;line-height:.92;color:#f3e7d3;text-shadow:0 8px 0 rgba(0,0,0,.45),0 0 70px rgba(255,107,95,.35)" class="${status === 'IMPOSTOR_TURN_ACTIVE' ? 'impostor-turn-reveal' : ''}">${LUN.esc(title)}</div>
+          <div style="font-family:'Permanent Marker';font-size:${status === 'IMPOSTOR_TURN_ACTIVE' ? 150 : 78}px;line-height:.95;color:#ff6b5f;margin-top:20px;text-shadow:0 0 55px rgba(255,107,95,.38)" class="${status === 'IMPOSTOR_TURN_ACTIVE' ? 'impostor-turn-reveal' : ''}" style="animation-delay:.15s">${LUN.esc(detail)}</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px;max-width:880px">
+            <div style="border-top:2px solid rgba(255,255,255,.18);padding-top:16px"><b style="font-family:'Anton';font-size:58px;color:#e58b58">${alivePlayers.length}</b><div style="letter-spacing:.24em;text-transform:uppercase;color:rgba(243,231,211,.6)">vivos</div></div>
+            <div style="border-top:2px solid rgba(255,255,255,.18);padding-top:16px"><b style="font-family:'Anton';font-size:58px;color:#e58b58">${gs.voteCount || 0}/${gs.voteTotal || alivePlayers.length}</b><div style="letter-spacing:.24em;text-transform:uppercase;color:rgba(243,231,211,.6)">votos</div></div>
+            <div style="border-top:2px solid rgba(255,255,255,.18);padding-top:16px"><b style="font-family:'Anton';font-size:58px;color:#e58b58">${gs.turnTotal ? `${gs.turnNumber}/${gs.turnTotal}` : '-'}</b><div style="letter-spacing:.24em;text-transform:uppercase;color:rgba(243,231,211,.6)">turno</div></div>
+          </div>
+          <div style="margin-top:34px;display:flex;gap:10px;flex-wrap:wrap;max-width:900px">${aliveTags}</div>
+        </div>
+        <div style="display:grid;place-items:center;gap:30px">
+          <div id="imp-tv-ring" class="cine-timer impostor-ring-enter" style="--acc:#ff6b5f">
+            <svg viewBox="0 0 360 360"><circle class="ct-bg-ring" cx="180" cy="180" r="151"/><circle class="ct-progress" cx="180" cy="180" r="151" stroke="#ff6b5f" stroke-dasharray="948" stroke-dashoffset="0"/></svg>
+            <div style="width:270px;height:270px;border-radius:50%;display:grid;place-items:center;background:#10080b;border:1px solid rgba(255,255,255,.1);position:relative;z-index:2">
+              <div id="imp-tv-countdown" data-total="${total}" class="ct-number">${timer || '--'}</div>
+            </div>
+            <div class="ct-warning">tiempo</div>
+          </div>
+          <div style="width:520px;min-height:150px;border-left:3px solid rgba(255,107,95,.55);padding-left:24px;color:rgba(243,231,211,.76)">
+            ${tally || `<div style="font-family:'Caveat';font-size:42px;line-height:1.1">${status === 'IMPOSTOR_VOTING' ? 'Los votos aparecen cuando se cierre la urna.' : 'La mesa esta escuchando.'}</div>`}
+          </div>
+        </div>
+      </div>`;
+    updateTvImpostorClock(gs.phaseEndsAt);
+    if(gs.phaseEndsAt) tvImpClock = setInterval(()=>updateTvImpostorClock(gs.phaseEndsAt), 250);
+  }
+
+  function renderGameActive(){
+    const g = currentGameName();
+    const k = gameKey(g);
+    const cfg = (k && GAMES[k]) || { c:'var(--violeta)', tag:'juego en curso', tv:'TV', mob:'móvil' };
+    const gs = (state.ev && state.ev.gameState) || {};
+    if(gs.type === 'impostor') return renderImpostorTV(gs);
+    let detail = cfg.how || 'Partida en curso. El admin controla el avance.';
+    if(gs.type === 'contrabando' && gs.item) detail = `Buscad: ${gs.item.emoji||''} ${gs.item.objeto||''}`;
+    if(gs.type === 'plano' && gs.scene) detail = `${gs.scene.escena}: ${gs.scene.desc}`;
+    if(gs.type === 'caso' && gs.caseData) detail = `${gs.caseData.titulo}: ${gs.caseData.desc}`;
+    if(gs.type === 'examen') detail = `Letra activa: ${gs.activeLetter||'A'} · Equipo: ${gs.currentTeam||'—'}`;
+    const playersNow = players();
+    const leaders = playersNow.slice().sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,5)
+      .map((p,i)=>`<div class="rk-row"><span class="n">${i+1}</span><span class="dot" style="background:${LUN.TEAM_COLOR[p.team]||'#999'}"></span><span class="nm">${LUN.esc(p.name||'?')}</span><span class="pt">${p.points||0}</span></div>`).join('');
+    $scene.innerHTML = sparkle()+cut('dark-rose',-12,802,320,-9,2)+cut('compass',1506,810,142,-8,2)+
+      `<div class="zone" style="left:0;top:0;width:1920px;height:1080px;display:grid;place-content:center;text-align:center;padding:0 170px">
+        <div class="gib-kick" style="color:${cfg.c};opacity:1;animation:none">juego en curso</div>
+        <div class="gib-title" style="color:${cfg.c};opacity:1;transform:none;animation:none;font-size:150px;text-shadow:0 6px 0 rgba(0,0,0,.5),0 0 70px ${cfg.c}">${LUN.esc(g)}</div>
+        <div class="gib-how" style="opacity:1;animation:none;margin:18px auto 0;background:rgba(14,11,8,.78);border:1px solid rgba(255,255,255,.12)">${LUN.esc(detail)}</div>
+        <div class="rk-list" style="margin:34px auto 0;width:860px">${leaders || '<div class="rk-row"><span class="nm">Sin jugadores todavía</span></div>'}</div>
+      </div>`;
+  }
+
+  function renderResults(){
+    const ev = state.ev || {};
+    const gs = ev.gameState || {};
+    const deltas = gs.lastRoundDeltas || players().map(p=>({ name:p.name, team:p.team, delta:0, total:p.points||0 }));
+    const rows = deltas.slice(0,8).map((p,i)=>`<div class="res-row res-row-enter" style="--rot:${LUN.rot('res'+i,1.5)};--ri:${i*80}ms">
+      <span class="pos">${i+1}</span><span class="name">${LUN.esc(p.name||'?')}</span><span class="delta">${(p.delta||0)>=0?'+':''}${p.delta||0}</span><span class="total">${p.total||0}</span>
+    </div>`).join('');
+    $scene.innerHTML = sparkle()+cut('pocket-watch',1500,160,150,8,2)+cut('skeleton-key',210,780,150,-18,2)+
+      `<div class="res-wrap">
+        <div class="res-kick">${LUN.esc(currentGameName())}</div>
+        <h1 class="res-game">${LUN.esc(currentGameName())}</h1>
+        <div class="res-board">${rows || '<div class="res-row"><span class="name">Sin resultados aún</span></div>'}</div>
+      </div>`;
+  }
+
+  function renderRanking(){
+    const ranked = players().slice().sort((a,b)=>(b.points||0)-(a.points||0));
+    const podium = ranked.slice(0,3);
+    const podOrder = [1,0,2]; // 2º entra primero, luego 1º (dramático), luego 3º
+    const pods = podium.map((p,i)=>{
+      const cls = i===0 ? 'first' : '';
+      const delay = (podOrder[i] ?? i)*150;
+      return `<div class="rk-pod ${cls} rk-pod-enter" style="--ri:${delay}ms"><div class="crown">${i===0?'♕':i+1}</div><div class="pl" style="--rot:${LUN.rot('pod'+i,2)}">
+        <div class="av" style="background:${LUN.TEAM_COLOR[p.team]||'#777'}">${LUN.esc((p.name||'?')[0])}</div><div class="nm">${LUN.esc(p.name||'?')}</div><div class="pt">${p.points||0} pts</div></div></div>`;
+    }).join('');
+    const rows = ranked.slice(3,10).map((p,i)=>`<div class="rk-row rk-row-enter" style="--ri:${500+i*60}ms"><span class="n">${i+4}</span><span class="dot" style="background:${LUN.TEAM_COLOR[p.team]||'#999'}"></span><span class="nm">${LUN.esc(p.name||'?')}</span><span class="pt">${p.points||0}</span></div>`).join('');
+    $scene.innerHTML = sparkle()+cut('dark-rose',-18,810,300,-8,2)+
+      `<div class="rk-wrap"><div class="rk-title">RANKING <em>GENERAL</em></div><div class="rk-sub">la noche sigue</div>
+        <div class="rk-pods">${pods || '<div class="rk-row"><span class="nm">Sin jugadores todavía</span></div>'}</div>
+        <div class="rk-list">${rows}</div></div>`;
+  }
+
+  function renderAwards(){
+    const ranked = players().slice().sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,3);
+    tvToneRich('victory');
+    const confetti = Array.from({length:28}).map((_,i)=>`<span class="aw-confetti-piece" style="left:${(LUN.rand('cf'+i)*100).toFixed(1)}%;top:-40px;--dur:${(2.4+LUN.rand('cd'+i)*2).toFixed(1)}s;color:${['#ff4f93','#e8be3e','#3a86ff','#aec53a'][i%4]}">✦</span>`).join('');
+    const colOrder = [1,0,2]; // plata primero, luego oro (el climax), luego bronce
+    const cols = ranked.map((p,i)=>{
+      const delay = (colOrder[i] ?? i)*200;
+      return `<div class="aw-col ${i===0?'first':i===1?'second':'third'} aw-col-enter" style="--ri:${delay}ms"><div class="aw-trophy">${i===0?'🏆':i===1?'🥈':'🥉'}</div><div class="aw-block">
+        <div class="aw-av" style="background:${LUN.TEAM_COLOR[p.team]||'#777'}">${LUN.esc((p.name||'?')[0])}</div><div class="aw-nm">${LUN.esc(p.name||'?')}</div><div class="aw-pt">${p.points||0} puntos</div></div></div>`;
+    }).join('');
+    $scene.innerHTML = `<div class="aw-confetti">${confetti}</div><div class="aw-center"><div class="aw-kick">premios finales</div><div class="aw-title">PODIO <em>DE LA NOCHE</em></div><div class="aw-podium">${cols || '<div class="aw-title">Sin ranking todavía</div>'}</div></div>`;
+  }
+
+  function renderShowcase(){
+    // Estrellas de fondo
+    let stars = '';
+    for(let i=0;i<60;i++){
+      const x=(Math.random()*100).toFixed(1), y=(Math.random()*100).toFixed(1);
+      const dur=(2+Math.random()*4).toFixed(1), del=(Math.random()*5).toFixed(1);
+      const op=(.3+Math.random()*.7).toFixed(2);
+      stars += `<div class="sc-star" style="left:${x}%;top:${y}%;--dur:${dur}s;--sd:${del}s;--op:${op}"></div>`;
+    }
+    $scene.innerHTML = sparkle()+extra('moon.png',1460,160,185,-4,1,'backdrop')+
+      `<div class="sc-stars" style="position:absolute;inset:0;z-index:0">${stars}</div>
+      <div class="sc-wrap" style="position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center">
+        <div class="sc-title sc-title-enter" style="animation-delay:.1s">LA ÚLTIMA<br><em>NOCHE</em></div>
+        <div class="sc-sub" style="animation:card-enter-anim 600ms .4s both">promoción 2022 – 2026</div>
+        <div class="sc-msg" style="animation:card-enter-anim 600ms .6s both">gracias por jugar · gracias por estar</div>
+      </div>`;
+  }
+
+  /* placeholders */
+  function placeholder(name, sub){
+    return function(){
+      $scene.innerHTML =
+        sparkle()+cut('dark-rose',120,650,300,-10,2) + cut('stack-of-mail',1500,640,280,8,2) + cut('moth',960,170,120,0,2) + cut('skeleton-key',300,250,150,-18,2) +
+        `<div class="ph-scene"><div class="ph-card paper paper--torn" style="--rot:-1.5deg">
+          <div class="tape tl"></div><div class="tape tr"></div>
+          <div class="nm">${name}</div><div class="sub">${sub}</div></div>
+          <div class="ph-stamp">esperando datos</div></div>`;
+    };
+  }
+
+  /* ---------- ESCENA: LOBBY ---------- */
+  function renderLobby(){
+    const ps = players(); const total = totalGuests();
+    const scraps = ps.length
+      ? ps.map((p,i)=>`<span class="join-scrap label anim-pop" style="animation-delay:${(i*0.06).toFixed(2)}s;--rot:${LUN.rot('j'+(p.name||i),4)};${p.team?`border-bottom:4px solid ${LUN.TEAM_COLOR[p.team]}`:''}">${LUN.esc(p.name)}</span>`).join('')
+      : `<span class="join-scrap label" style="--rot:-2deg">sé el primero en entrar…</span>`;
+    $scene.innerHTML =
+      sparkle()+cut('skeleton-key',1648,110,150,18,2)+cut('dark-rose',-12,802,320,-9,2)+cut('moth',902,150,90,0,2)+cut('compass',1500,824,150,-10,2)+
+      extra('moon.png',1512,574,148,-6,1,'backdrop')+
+      `<div class="zone brand" style="left:70px;top:44px;width:1100px">
+         <div class="kicker">✦ la última noche · promoción 2022–2026 ✦</div>
+         <div class="t1" style="font-size:122px">ENTRA<br><em>A LA NOCHE</em></div></div>
+       <div class="zone" style="left:120px;top:420px"><div class="qr-card scrap" style="--rot:-2deg"><div class="pin violeta"></div>
+         <img src="/api/qr?path=/mobile&size=360" alt="QR" onerror="this.style.opacity=.2">
+         <div class="qr-cap">escanea con tu móvil ✦</div></div></div>
+       <div class="zone" style="left:640px;top:300px;width:640px">
+         <div class="tag" style="font-size:17px">jugadores dentro</div>
+         <div class="lobby-count">${ps.length}<em> / ${total}</em></div>
+         <div style="margin-top:18px">${scraps}</div></div>
+       <div class="zone hand" style="left:640px;top:902px;width:780px;font-size:36px;color:var(--crema);transform:rotate(-2deg);text-shadow:0 2px 6px rgba(0,0,0,.6)">cuando estéis todos… empieza la noche ✦</div>`;
+  }
+
+  /* ---------- ESCENA: TEAM_REVEAL ---------- */
+  function renderTeamReveal(){
+    const ps = players(); const byTeam={rojo:[],azul:[],amarillo:[],verde:[]};
+    ps.forEach(p=>{ if(byTeam[p.team]) byTeam[p.team].push(p); });
+    const cols = LUN.TEAM_ORDER.map((t,ci)=>{
+      const names = byTeam[t].length
+        ? byTeam[t].map((p,i)=>`<span class="pl anim-drop" style="animation-delay:${(ci*0.12+i*0.1).toFixed(2)}s">${LUN.esc(p.name)}</span>`).join('')
+        : `<span class="pl" style="opacity:.45">—</span>`;
+      return `<div class="team-col team-${t}" style="left:${70+ci*462}px;--rot:${LUN.rot('tc'+t,1.6)}">
+        <div class="hd">${LUN.TEAMS[t]}</div>${names}</div>`;
+    }).join('');
+    $scene.innerHTML =
+      `<div class="zone brand" style="left:70px;top:34px;width:1500px"><div class="kicker">✦ se reparten los equipos ✦</div>
+        <div class="t1" style="font-size:100px">LOS <em>EQUIPOS</em></div></div>` + cols + cut('moth',1720,120,86,0,2);
+  }
+
+  const SCENES = {
+    standby: renderStandby,
+    voting:  renderVoting,
+    loading: renderLoading,
+    lobby:   renderLobby,
+    team_reveal: renderTeamReveal,
+    gameintro: renderGameIntro,
+    gameactive: renderGameActive,
+    game:    renderGameActive,
+    results: renderResults,
+    ranking: renderRanking,
+    awards:  renderAwards,
+    showcase:renderShowcase
+  };
+
+  LUN.createWS({
+    onOpen(ws){
+      setTvConnected(true);
+      ws.send(JSON.stringify({ type:'role', role:'tv' }));
+    },
+    onClose(){
+      setTvConnected(false);
+      render(true);
+    },
+    onMessage(msg){
+      if(msg.type === 'state') applyEventState(msg.data);
+      if(msg.type === 'canvas_clear') {
+        const canvas = document.getElementById('pinta-canvas');
+        canvas?.getContext?.('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+  });
+
+  setInterval(()=>{ const t=document.getElementById('clock-time'); if(t) t.textContent=LUN.hhmm(); }, 15000);
+  LUN.poll('/api/event/state', d=>{ if(!tvConnected) applyEventState(d); }, 3000);
+  LUN.poll('/api/spotify/status', d=>{ state.sp=d; render(); }, 6000);
+  LUN.poll('/api/snapshot', d=>{ state.snap=d; render(); }, 5000);
+  LUN.poll('/api/photos?limit=10', d=>{ state.photos=(d&&d.photos)||[]; }, 9000);
+  render(true);
+  </script>
+</body>
+</html>

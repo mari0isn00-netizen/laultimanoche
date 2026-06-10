@@ -1,0 +1,21 @@
+{
+  "name": "la-ultima-noche",
+  "version": "1.0.0",
+  "description": "La Ultima Noche - experiencia TV, movil y admin para juegos de graduacion",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build": "node scripts/build-vercel-static.js",
+    "test:mentiroso": "node scripts/test-mentiroso-engine.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.18.2",
+    "qrcode": "^1.5.3",
+    "ws": "^8.14.2"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

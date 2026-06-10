@@ -1,0 +1,1929 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — La Última Noche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Permanent+Marker&family=Caveat:wght@600;700&family=Anton&family=Archivo+Black&family=Bowlby+One&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100vh}
+  body{
+    font-family:'Space Mono',monospace;
+    background:#0d0905;
+    color:#f3e7d3;
+    -webkit-font-smoothing:antialiased;
+  }
+  :root{
+    --crema:#f3e7d3;
+    --ambar:#e58b58;
+    --rosa:#ff4f93;
+    --violeta:#c98cf2;
+    --verde:#aec53a;
+    --ink:#1a1108;
+    --card:#1e160e;
+    --border:rgba(229,139,88,0.18);
+    --danger:#c0392b;
+  }
+
+  /* ─── LOGIN ─── */
+  #login-screen{
+    min-height:100vh;display:flex;
+    align-items:center;justify-content:center;
+    flex-direction:column;gap:20px;
+  }
+  .login-title{
+    font-family:'Anton',sans-serif;
+    font-size:42px;color:var(--crema);
+    text-align:center;letter-spacing:.05em;
+  }
+  .login-title em{color:var(--rosa);font-style:normal}
+  .login-sub{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--ambar)}
+  .login-input{
+    background:var(--card);
+    border:2px solid var(--border);
+    border-radius:8px;
+    color:var(--crema);
+    font-family:'Space Mono',monospace;
+    font-size:18px;
+    padding:14px 20px;
+    outline:none;
+    width:280px;
+    text-align:center;
+    transition:border-color .2s;
+  }
+  .login-input:focus{border-color:var(--ambar)}
+  .login-btn{
+    background:var(--ambar);
+    color:var(--ink);
+    border:none;border-radius:8px;
+    font-family:'Anton',sans-serif;
+    font-size:18px;
+    padding:14px 40px;
+    cursor:pointer;
+    letter-spacing:.1em;
+    transition:opacity .15s;
+  }
+  .login-btn:hover{opacity:.85}
+  .login-error{color:var(--rosa);font-size:13px;display:none}
+  .login-error.show{display:block}
+
+  /* ─── MAIN LAYOUT ─── */
+  #admin-app{display:none;min-height:100vh;padding:0 0 40px}
+  .admin-header{
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    padding:14px 24px;
+    display:flex;align-items:center;gap:16px;
+    position:sticky;top:0;z-index:100;
+  }
+  .admin-header .title{
+    font-family:'Anton',sans-serif;
+    font-size:22px;color:var(--crema);
+    flex:1;letter-spacing:.05em;
+  }
+  .admin-header .title em{color:var(--rosa);font-style:normal}
+  .phase-badge{
+    padding:6px 16px;border-radius:20px;
+    font-size:12px;font-weight:bold;
+    letter-spacing:.15em;text-transform:uppercase;
+    background:rgba(229,139,88,.15);
+    border:1px solid rgba(229,139,88,.3);
+    color:var(--ambar);
+  }
+  .conn-status{
+    display:flex;align-items:center;gap:6px;
+    font-size:12px;color:var(--ambar);
+  }
+  .conn-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--verde);
+    animation:pulse 1.4s infinite;
+  }
+  .conn-dot.off{background:var(--danger);animation:none}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(174,197,58,.6)}
+    70%{box-shadow:0 0 0 6px rgba(174,197,58,0)}
+    100%{box-shadow:0 0 0 0 rgba(174,197,58,0)}
+  }
+
+  /* ─── CONTENT ─── */
+  .admin-content{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    padding:20px 24px;
+    max-width:1400px;
+  }
+  @media(max-width:900px){
+    .admin-content{grid-template-columns:1fr}
+  }
+  .admin-col{display:flex;flex-direction:column;gap:16px}
+
+  /* ─── CARDS ─── */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .card-header{
+    padding:12px 16px;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:10px;
+  }
+  .card-header .ch-icon{font-size:18px}
+  .card-header .ch-title{
+    font-size:11px;letter-spacing:.3em;
+    text-transform:uppercase;color:var(--ambar);
+    flex:1;
+  }
+  .card-body{padding:16px}
+
+  /* ─── BUTTONS ─── */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 18px;border-radius:8px;
+    font-family:'Space Mono',monospace;
+    font-size:13px;font-weight:bold;
+    cursor:pointer;border:none;
+    transition:opacity .12s,transform .08s;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn:hover{opacity:.85}
+  .btn-primary{background:var(--ambar);color:var(--ink)}
+  .btn-rosa{background:var(--rosa);color:#fff}
+  .btn-verde{background:var(--verde);color:var(--ink)}
+  .btn-violeta{background:var(--violeta);color:#fff}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--crema);
+  }
+  .btn-sm{padding:6px 12px;font-size:11px}
+  .btn-full{width:100%;justify-content:center}
+  .flow-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .flow-chip{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-height:58px}
+  .flow-chip .k{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ambar);margin-bottom:6px}
+  .flow-chip .v{font-family:'Anton',sans-serif;font-size:24px;color:var(--crema);line-height:1}
+  .flow-main{width:100%;justify-content:center;font-size:20px;padding:18px 24px;margin:8px 0 12px}
+  .flow-error{display:none;margin:10px 0;padding:10px 12px;border-radius:8px;background:rgba(192,57,43,.16);border:1px solid rgba(192,57,43,.35);color:#ffb3aa;font-size:12px}
+  .flow-error.show{display:block}
+  .manual-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .manual-grid .btn{white-space:normal;min-height:44px;justify-content:center;text-align:center}
+  .test-grid{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+  /* ─── PHASE CONTROL ─── */
+  .phase-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+  }
+  .phase-btn{
+    padding:10px 8px;border-radius:8px;
+    border:2px solid var(--border);
+    background:var(--card);color:var(--crema);
+    font-family:'Space Mono',monospace;
+    font-size:10px;text-transform:uppercase;
+    letter-spacing:.1em;cursor:pointer;
+    text-align:center;
+    transition:border-color .15s,background .15s;
+  }
+  .phase-btn:hover{border-color:var(--ambar)}
+  .phase-btn.active{
+    border-color:var(--ambar);
+    background:rgba(229,139,88,.12);
+    color:var(--ambar);
+  }
+  .phase-btn .ph-emoji{font-size:20px;display:block;margin-bottom:4px}
+
+  /* ─── PLAYERS TABLE ─── */
+  .player-row{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid rgba(255,255,255,.05);
+  }
+  .player-row:last-child{border-bottom:none}
+  .pr-dot{
+    width:10px;height:10px;border-radius:50%;
+    flex:0 0 10px;
+  }
+  .pr-name{
+    font-family:'Caveat',cursive;
+    font-size:20px;flex:1;color:var(--crema);
+  }
+  .pr-team{font-size:11px;color:var(--ambar);letter-spacing:.1em;text-transform:uppercase}
+  .pr-pts{
+    font-family:'Anton',sans-serif;
+    font-size:22px;color:var(--ambar);
+    min-width:48px;text-align:right;
+  }
+  .pr-actions{display:flex;gap:4px;align-items:center}
+  .pt-input{
+    width:52px;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--crema);
+    font-family:'Space Mono',monospace;
+    font-size:14px;padding:5px 8px;
+    text-align:center;outline:none;
+  }
+  .pr-offline{opacity:.4}
+
+  /* ─── VOTE SECTION ─── */
+  .vote-bar-wrap{
+    margin:4px 0;
+  }
+  .vote-bar-label{
+    display:flex;justify-content:space-between;
+    font-size:13px;margin-bottom:4px;
+    color:var(--crema);
+  }
+  .vote-bar-track{
+    height:10px;
+    background:rgba(255,255,255,.08);
+    border-radius:5px;overflow:hidden;
+  }
+  .vote-bar-fill{
+    height:100%;
+    border-radius:5px;
+    transition:width .4s ease;
+  }
+
+  /* ─── MUSIC ─── */
+  .music-input{
+    width:100%;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--crema);
+    font-family:'Caveat',cursive;
+    font-size:18px;padding:10px 14px;
+    outline:none;
+    transition:border-color .2s;
+  }
+  .music-input:focus{border-color:var(--violeta)}
+  .now-playing{
+    background:rgba(201,140,242,.08);
+    border:1px solid rgba(201,140,242,.25);
+    border-radius:10px;
+    padding:14px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .np-icon{font-size:32px}
+  .np-info{flex:1}
+  .np-title{
+    font-family:'Caveat',cursive;font-size:22px;
+    color:var(--crema);line-height:1;
+  }
+  .np-artist{font-size:12px;color:var(--ambar);margin-top:3px}
+
+  /* ─── ANNOUNCE ─── */
+  .announce-input{
+    width:100%;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--crema);
+    font-family:'Caveat',cursive;
+    font-size:20px;padding:12px 16px;
+    outline:none;
+    margin-bottom:10px;
+  }
+  .announce-input:focus{border-color:var(--rosa)}
+
+  /* ─── GAMES ─── */
+  .game-item{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);
+  }
+  .game-item:last-child{border-bottom:none}
+  .gi-icon{font-size:28px;flex:0 0 auto}
+  .gi-info{flex:1}
+  .gi-name{
+    font-family:'Caveat',cursive;font-size:20px;
+    color:var(--crema);
+  }
+  .gi-tag{font-size:11px;color:var(--ambar)}
+  .gi-played{
+    display:inline-block;
+    padding:2px 8px;border-radius:10px;
+    font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;
+    background:rgba(174,197,58,.15);
+    color:var(--verde);border:1px solid rgba(174,197,58,.3);
+  }
+
+  /* ─── LOG ─── */
+  .log-list{
+    max-height:180px;overflow-y:auto;
+    display:flex;flex-direction:column-reverse;
+    gap:4px;
+  }
+  .log-item{
+    font-size:12px;color:var(--ambar);
+    padding:4px 8px;
+    background:rgba(255,255,255,.03);
+    border-radius:4px;
+    display:flex;gap:8px;
+  }
+  .log-item .log-time{color:rgba(229,139,88,.5);flex:0 0 auto}
+  .log-item .log-msg{color:var(--crema-2,#cabfa9)}
+
+  /* ─── TOAST ─── */
+  .toast{
+    position:fixed;top:20px;right:20px;
+    background:var(--verde);color:var(--ink);
+    border-radius:8px;padding:10px 20px;
+    font-family:'Space Mono',monospace;font-size:13px;
+    font-weight:bold;z-index:1000;
+    transform:translateY(-80px);opacity:0;
+    transition:transform .3s,opacity .3s;
+  }
+  .toast.show{transform:translateY(0);opacity:1}
+  .toast.error{background:var(--danger);color:#fff}
+
+  /* ─── DIVIDER ─── */
+  .divider{height:1px;background:var(--border);margin:12px 0}
+
+  /* ─── SELECT ─── */
+  select{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--crema);
+    font-family:'Space Mono',monospace;
+    font-size:13px;padding:8px 12px;
+    outline:none;cursor:pointer;
+  }
+  select option{background:var(--card)}
+
+  /* ─── POINTS QUICK ─── */
+  .pts-quick{display:flex;gap:6px;flex-wrap:wrap}
+  .pts-quick-btn{
+    padding:6px 12px;border-radius:6px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+    color:var(--crema);cursor:pointer;
+    font-family:'Space Mono',monospace;font-size:12px;
+    transition:border-color .15s;
+  }
+  .pts-quick-btn:hover{border-color:var(--ambar);color:var(--ambar)}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-title">ADMIN<br><em>La Última Noche</em></div>
+  <div class="login-sub">panel de control</div>
+  <input class="login-input" type="password" id="pw-input" placeholder="contraseña...">
+  <button class="login-btn" id="login-btn">Entrar</button>
+  <div class="login-error" id="login-error">Contraseña incorrecta</div>
+</div>
+
+<!-- ══════════════ ADMIN APP ══════════════ -->
+<div id="admin-app">
+  <!-- Header -->
+  <div class="admin-header">
+    <div class="title">🌙 <em>La Última Noche</em> · Admin</div>
+    <div class="phase-badge" id="current-phase-badge">—</div>
+    <div class="conn-status">
+      <span class="conn-dot" id="admin-conn-dot"></span>
+      <span id="admin-conn-text">Conectando…</span>
+    </div>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="admin-content">
+
+    <!-- COL 1 -->
+    <div class="admin-col">
+
+      <!-- GUIDED FLOW -->
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-icon">▶</span>
+          <span class="ch-title">Mando guiado de evento</span>
+        </div>
+        <div class="card-body">
+          <div class="flow-status">
+            <div class="flow-chip"><div class="k">Fase</div><div class="v" id="flow-phase">—</div></div>
+            <div class="flow-chip"><div class="k">Juego</div><div class="v" id="flow-game">—</div></div>
+            <div class="flow-chip"><div class="k">Jugadores</div><div class="v" id="flow-players">0</div></div>
+            <div class="flow-chip"><div class="k">Bloqueo</div><div class="v" id="flow-lock">Libre</div></div>
+          </div>
+          <div class="flow-error" id="flow-error"></div>
+          <button class="btn btn-primary flow-main" id="btn-flow-next">Accion recomendada</button>
+          <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ambar);margin:10px 0 8px">Controles manuales</div>
+          <div class="manual-grid">
+            <button class="btn btn-ghost btn-sm" data-flow-action="start_session">Abrir sesion</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="hub">Hub</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="open_vote">Abrir votacion</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="close_vote">Cerrar votacion</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="open_lobby">Hub juego</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="team_reveal">Equipos</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="intro">Intro</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="start_game">Empezar juego</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="finish_game">Resultados</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="ranking">Ranking</button>
+            <button class="btn btn-ghost btn-sm" data-flow-action="standby">Standby</button>
+          </div>
+          <div class="test-grid">
+            <button class="btn btn-violeta btn-sm" data-test-action="players">Test 20 jugadores</button>
+            <button class="btn btn-violeta btn-sm" data-test-action="votes">Test votos</button>
+            <button class="btn btn-violeta btn-sm" data-test-action="points">Test puntos</button>
+            <button class="btn btn-ghost btn-sm" data-test-action="clear">Limpiar test</button>
+            <button class="btn btn-danger btn-sm" id="btn-hard-reset">HARD RESET</button>
+          </div>
+          <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ambar);margin:14px 0 8px">Recover game</div>
+          <div class="test-grid">
+            <button class="btn btn-ghost btn-sm" data-recover-action="reconstruct">Reconstruir estado</button>
+            <button class="btn btn-ghost btn-sm" data-recover-action="restart_phase">Reiniciar fase</button>
+            <button class="btn btn-ghost btn-sm" data-recover-action="briefing">Volver a briefing</button>
+            <button class="btn btn-ghost btn-sm" data-recover-action="lobby">Volver al lobby</button>
+            <button class="btn btn-ghost btn-sm" data-recover-action="hub">Volver al hub</button>
+          </div>
+          <div style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ambar);margin:14px 0 8px">Stress test</div>
+          <div class="test-grid">
+            <button class="btn btn-violeta btn-sm" data-stress-count="5">5 fake</button>
+            <button class="btn btn-violeta btn-sm" data-stress-count="10">10 fake</button>
+            <button class="btn btn-violeta btn-sm" data-stress-count="15">15 fake</button>
+            <button class="btn btn-violeta btn-sm" data-stress-count="20">20 fake</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE CONTROL -->
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-icon">🎬</span>
+          <span class="ch-title">Control de Fase (TV)</span>
+        </div>
+        <div class="card-body">
+          <div class="phase-grid" id="phase-grid">
+            <button class="phase-btn" data-phase="STANDBY"><span class="ph-emoji">🌙</span>Standby</button>
+            <button class="phase-btn" data-phase="LOBBY"><span class="ph-emoji">🎭</span>Lobby</button>
+            <button class="phase-btn" data-phase="TEAM_REVEAL"><span class="ph-emoji">🎨</span>Equipos</button>
+            <button class="phase-btn" data-phase="VOTING"><span class="ph-emoji">🗳️</span>Votación</button>
+            <button class="phase-btn" data-phase="LOADING"><span class="ph-emoji">⏳</span>Loading</button>
+            <button class="phase-btn" data-phase="GAME"><span class="ph-emoji">🎮</span>Juego</button>
+            <button class="phase-btn" data-phase="RESULTS"><span class="ph-emoji">🏁</span>Resultados</button>
+            <button class="phase-btn" data-phase="RANKING"><span class="ph-emoji">🏆</span>Ranking</button>
+            <button class="phase-btn" data-phase="AWARDS"><span class="ph-emoji">🎖️</span>Premios</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAMES -->
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-icon">🎮</span>
+          <span class="ch-title">Juegos</span>
+        </div>
+        <div class="card-body">
+          <div id="games-list">
+            <!-- dynamically filled -->
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" id="btn-open-vote">🗳️ Abrir Votación</button>
+            <button class="btn btn-ghost btn-sm" id="btn-close-vote">✓ Cerrar Votación</button>
+            <button class="btn btn-ghost btn-sm" id="btn-results-snap">📊 Snapshot Resultados</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VOTES LIVE -->
+      <div class="card" id="voting-card" style="display:none">
+        <div class="card-header">
+          <span class="ch-icon">🗳️</span>
+          <span class="ch-title">Votación en Curso</span>
+          <span id="vote-total-badge" style="font-size:12px;color:var(--ambar)">0 votos</span>
+        </div>
+        <div class="card-body">
+          <div id="vote-bars"></div>
+        </div>
+      </div>
+
+      <!-- ANNOUNCE -->
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-icon">📢</span>
+          <span class="ch-title">Anuncio en TV</span>
+        </div>
+        <div class="card-body">
+          <textarea class="announce-input" id="announce-text" rows="2" placeholder="mensaje para la TV…"></textarea>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-rosa btn-sm" id="btn-announce">📢 Anunciar</button>
+            <button class="btn btn-ghost btn-sm" id="btn-clear-announce">✕ Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- COL 2 -->
+    <div class="admin-col">
+
+      <!-- PLAYERS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-icon">👥</span>
+          <span class="ch-title">Jugadores</span>
+          <span id="player-count-badge" style="font-size:12px;color:var(--ambar)">0 conectados</span>
+        </div>
+        <div class="card-body" style="padding:8px 16px">
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="btn-total-guests">👥 Total Invitados</button>
+            <input type="number" id="total-guests-input" style="width:60px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:6px;color:var(--crema);font-family:inherit;font-size:13px;padding:5px 8px;outline:none" value="20" min="1" max="100">
+          </div>
+          <div id="players-list">
+            <div style="font-size:13px;color:rgba(243,231,211,.4);padding:8px 0">Sin jugadores aún…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MUSIC -->
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-icon">🎵</span>
+          <span class="ch-title">Música</span>
+        </div>
+        <div class="card-body">
+          <div id="now-playing-admin" style="margin-bottom:12px">
+            <div style="font-size:12px;color:rgba(243,231,211,.4);padding:8px 0">Sin canción activa</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input class="music-input" id="music-title" placeholder="Título de la canción…" autocomplete="off">
+            <input class="music-input" id="music-artist" placeholder="Artista…" autocomplete="off">
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-violeta btn-sm" id="btn-set-music">▶ Poner Canción</button>
+              <button class="btn btn-ghost btn-sm" id="btn-stop-music">⏹ Parar</button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar);margin-bottom:8px">Audio Global</div>
+          <div style="display:grid;gap:10px" id="audio-controls">
+            <label style="display:grid;gap:4px;font-size:12px;color:rgba(243,231,211,.75)">General <span id="audio-master-label" style="color:var(--crema)">85%</span><input type="range" min="0" max="100" value="85" id="audio-master"></label>
+            <label style="display:grid;gap:4px;font-size:12px;color:rgba(243,231,211,.75)">Musica <span id="audio-music-label" style="color:var(--crema)">36%</span><input type="range" min="0" max="100" value="36" id="audio-music"></label>
+            <label style="display:grid;gap:4px;font-size:12px;color:rgba(243,231,211,.75)">Efectos <span id="audio-sfx-label" style="color:var(--crema)">78%</span><input type="range" min="0" max="100" value="78" id="audio-sfx"></label>
+            <button class="btn btn-danger btn-sm" id="btn-audio-mute">Mute emergencia</button>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar);margin-bottom:8px">Sugerencias</div>
+          <div id="suggestions-list" style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:12px;color:rgba(243,231,211,.3)">Sin sugerencias aún</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTRABANDO CONTROL -->
+      <div class="card" id="contrabando-admin-card" style="display:none">
+        <div class="card-header">
+          <span class="ch-icon">📦</span>
+          <span class="ch-title">Contrabando — Centro de Control</span>
+        </div>
+        <div class="card-body">
+          <div id="contrabando-status" style="font-family:'Caveat',cursive;font-size:18px;margin-bottom:12px;color:var(--crema)">—</div>
+          <div id="contrabando-pending" style="font-size:12px;line-height:1.7;color:rgba(243,231,211,.75);margin-bottom:12px">Sin entregas pendientes</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" id="btn-contrabando-next">Siguiente paso</button>
+            <button class="btn btn-ghost btn-sm" id="btn-contrabando-auto-captains">Asignar automaticamente</button>
+            <button class="btn btn-verde btn-sm" id="btn-contrabando-accept" style="display:none">Aceptar entrega</button>
+            <button class="btn btn-danger btn-sm" id="btn-contrabando-reject" style="display:none">Rechazar</button>
+            <button class="btn btn-violeta btn-sm" id="btn-contrabando-event">Evento especial</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENTIROSO CONTROL -->
+      <div class="card" id="mentiroso-admin-card" style="display:none">
+        <div class="card-header">
+          <span class="ch-icon">?</span>
+          <span class="ch-title">El Mentiroso - Control</span>
+        </div>
+        <div class="card-body">
+          <div id="mentiroso-status" style="font-family:'Caveat',cursive;font-size:18px;margin-bottom:12px;color:var(--crema)">-</div>
+          <div id="mentiroso-detail" style="font-size:12px;line-height:1.6;color:rgba(243,231,211,.75);margin-bottom:12px">Sin partida activa</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="btn btn-primary btn-sm" id="btn-mentiroso-next">Siguiente accion segura</button>
+            <button class="btn btn-ghost btn-sm" id="btn-mentiroso-pause">Pausar</button>
+            <button class="btn btn-verde btn-sm" id="btn-mentiroso-resume">Reanudar</button>
+            <button class="btn btn-violeta btn-sm" id="btn-mentiroso-safe-reset">Safe reset</button>
+          </div>
+          <div id="mentiroso-players" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn btn-danger btn-sm" id="btn-mentiroso-cancel">Cancelar partida</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASO CERRADO CONTROL -->
+      <div class="card" id="caso-admin-card" style="display:none">
+        <div class="card-header">
+          <span class="ch-icon">⚖️</span>
+          <span class="ch-title">Caso Cerrado — Expediente</span>
+        </div>
+        <div class="card-body">
+          <div id="caso-status" style="font-family:'Caveat',cursive;font-size:18px;margin-bottom:12px;color:var(--crema)">—</div>
+          <div id="caso-detail" style="font-size:12px;line-height:1.7;color:rgba(243,231,211,.75);margin-bottom:12px">Sin caso activo</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn btn-primary btn-sm" id="btn-caso-next">Siguiente fase</button>
+            <button class="btn btn-ghost btn-sm" id="btn-caso-pause">Pausar</button>
+            <button class="btn btn-ghost btn-sm" id="btn-caso-resume">Reanudar</button>
+            <button class="btn btn-ghost btn-sm" id="btn-caso-repeat">Repetir fase</button>
+            <button class="btn btn-primary btn-sm" id="btn-caso-force-vote">Forzar voto</button>
+            <button class="btn btn-ghost btn-sm" id="btn-caso-close-vote">Cerrar voto</button>
+            <button class="btn btn-verde btn-sm" id="btn-caso-reveal">Revelar verdad</button>
+            <button class="btn btn-ghost btn-sm" id="btn-caso-reset">Nuevo expediente</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select class="music-input" id="caso-phase-select" style="min-width:190px">
+              <option value="CASO_SETUP">Setup</option>
+              <option value="CASO_CASE_GENERATION">Generacion</option>
+              <option value="CASO_ROLE_ASSIGNMENT">Roles</option>
+              <option value="CASO_PRIVATE_BRIEFING">Briefing privado</option>
+              <option value="CASO_PREPARATION">Preparacion</option>
+              <option value="CASO_OPENING">Apertura</option>
+              <option value="CASO_PROSECUTION">Fiscal</option>
+              <option value="CASO_DEFENSE">Defensa</option>
+              <option value="CASO_WITNESSES">Testigos</option>
+              <option value="CASO_CROSS_EXAMINATION">Interrogatorio</option>
+              <option value="CASO_FINAL_STATEMENTS">Alegatos finales</option>
+              <option value="CASO_JURY_DELIBERATION">Deliberacion</option>
+              <option value="CASO_VOTING">Votacion</option>
+              <option value="CASO_REVEAL">Revelacion</option>
+              <option value="CASO_RESULTS">Resultados</option>
+              <option value="CASO_GAME_END">Fin</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btn-caso-phase">Ir a fase</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;border-top:1px solid rgba(243,231,211,.12);padding-top:10px">
+            <button class="btn btn-ghost btn-sm" data-caso-test="players">Test: 8 jugadores</button>
+            <button class="btn btn-ghost btn-sm" data-caso-test="start">Test: iniciar</button>
+            <button class="btn btn-ghost btn-sm" data-caso-test="vote-guilty">Voto culpable</button>
+            <button class="btn btn-ghost btn-sm" data-caso-test="vote-innocent">Voto inocente</button>
+            <button class="btn btn-ghost btn-sm" data-caso-test="result-guilty">Resultado culpable</button>
+            <button class="btn btn-ghost btn-sm" data-caso-test="result-innocent">Resultado inocente</button>
+            <button class="btn btn-ghost btn-sm" data-caso-test="safe-reset">Test reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ÚLTIMO EXAMEN CONTROL -->
+      <div class="card" id="examen-admin-card" style="display:none">
+        <div class="card-header">
+          <span class="ch-icon">🎓</span>
+          <span class="ch-title">Último Examen — Gran Final</span>
+        </div>
+        <div class="card-body">
+          <div id="examen-status" style="font-family:'Caveat',cursive;font-size:18px;margin-bottom:12px;color:var(--crema)">—</div>
+          <div id="examen-current" style="font-size:13px;line-height:1.6;color:rgba(243,231,211,.85);margin-bottom:10px;padding:10px;background:rgba(58,134,255,.08);border-left:3px solid #3a86ff;border-radius:4px">Sin pregunta activa</div>
+          <div id="examen-scores" style="display:flex;gap:12px;margin-bottom:12px;font-size:12px">
+            <div id="examen-score-a" style="flex:1;padding:8px;background:rgba(192,57,43,.15);border-radius:4px;text-align:center">— · 0</div>
+            <div id="examen-score-b" style="flex:1;padding:8px;background:rgba(41,128,185,.15);border-radius:4px;text-align:center">— · 0</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn btn-primary btn-sm" id="btn-examen-next">Siguiente Acción Segura</button>
+            <button class="btn btn-ghost btn-sm" id="btn-examen-team-reveal">Revelar equipos</button>
+            <button class="btn btn-ghost btn-sm" id="btn-examen-intro">Intro</button>
+            <button class="btn btn-ghost btn-sm" id="btn-examen-launch">Lanzar pregunta</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn btn-verde btn-sm" id="btn-examen-correct">✓ Correcto</button>
+            <button class="btn btn-danger btn-sm" id="btn-examen-wrong">✗ Incorrecto</button>
+            <button class="btn btn-ghost btn-sm" id="btn-examen-pass">↪ Pasar</button>
+            <button class="btn btn-ghost btn-sm" id="btn-examen-skip">⏭ Saltar</button>
+            <button class="btn btn-danger btn-sm" id="btn-examen-end">Terminar juego</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+            <label style="font-size:11px;color:rgba(243,231,211,.7)">Respondedor:</label>
+            <select class="music-input" id="examen-answerer-select" style="min-width:180px;font-size:11px"><option value="">— equipo libre —</option></select>
+            <button class="btn btn-ghost btn-sm" id="btn-examen-pick">Asignar respondedor</button>
+            <button class="btn btn-ghost btn-sm" id="btn-examen-safe-reset">Safe reset</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+            <label style="font-size:11px;color:rgba(243,231,211,.7)">Corrección manual:</label>
+            <select class="music-input" id="examen-award-player" style="min-width:140px;font-size:11px"></select>
+            <input id="examen-award-delta" type="number" value="10" style="width:60px;font-size:11px;background:rgba(0,0,0,.25);color:var(--crema);border:1px solid var(--border);border-radius:6px;padding:5px 7px">
+            <button class="btn btn-ghost btn-sm" id="btn-examen-award">Aplicar</button>
+          </div>
+          <details style="margin-top:6px">
+            <summary style="cursor:pointer;font-size:11px;color:rgba(243,231,211,.6)">Modo test</summary>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button class="btn btn-ghost btn-sm" data-examen-test="players">Test: 8 jugadores</button>
+              <button class="btn btn-ghost btn-sm" data-examen-test="start">Test: iniciar</button>
+              <button class="btn btn-ghost btn-sm" data-examen-test="auto-question">Auto: pregunta</button>
+              <button class="btn btn-ghost btn-sm" data-examen-test="auto-correct">Auto: correcto</button>
+              <button class="btn btn-ghost btn-sm" data-examen-test="auto-wrong">Auto: incorrecto</button>
+              <button class="btn btn-ghost btn-sm" data-examen-test="auto-pass">Auto: pasar</button>
+              <button class="btn btn-ghost btn-sm" data-examen-test="finish">Auto: terminar</button>
+              <button class="btn btn-ghost btn-sm" data-examen-test="safe-reset">Test reset</button>
+            </div>
+          </details>
+          <div id="examen-log" style="margin-top:10px;max-height:120px;overflow-y:auto;font-family:monospace;font-size:10px;color:rgba(243,231,211,.55);background:rgba(0,0,0,.25);padding:6px;border-radius:4px"></div>
+        </div>
+      </div>
+
+      <!-- IMPOSTOR CONTROL -->
+      <div class="card" id="impostor-admin-card" style="display:none">
+        <div class="card-header">
+          <span class="ch-icon">🕵️</span>
+          <span class="ch-title">El Impostor — Control</span>
+        </div>
+        <div class="card-body">
+          <div id="impostor-status" style="font-family:'Caveat',cursive;font-size:18px;margin-bottom:12px;color:var(--crema)">—</div>
+          <div id="impostor-secret-admin" style="font-size:12px;line-height:1.7;color:rgba(243,231,211,.75);margin-bottom:12px">Sin partida activa</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" id="btn-impostor-next">Siguiente Accion Segura</button>
+            <button class="btn btn-ghost btn-sm" id="btn-impostor-pair">Generar Otro Par</button>
+            <button class="btn btn-ghost btn-sm" id="btn-impostor-pause">Pausa</button>
+            <button class="btn btn-ghost btn-sm" id="btn-impostor-resume">Reanudar</button>
+            <button class="btn btn-ghost btn-sm" id="btn-impostor-repeat">Repetir Fase</button>
+            <button class="btn btn-danger btn-sm" id="btn-impostor-cancel">Cancelar</button>
+            <button class="btn btn-primary btn-sm" id="btn-impostor-vote">🗳️ Abrir Votación</button>
+            <button class="btn btn-ghost btn-sm" id="btn-start-impostor">▶ Nueva Ronda</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="card">
+        <div class="card-header">
+          <span class="ch-icon">📋</span>
+          <span class="ch-title">Registro</span>
+          <button class="btn btn-ghost btn-sm" id="btn-clear-log" style="margin-left:auto">Limpiar</button>
+        </div>
+        <div class="card-body" style="padding:8px 16px">
+          <div class="log-list" id="log-list">
+            <div class="log-item"><span class="log-time">--:--</span><span class="log-msg">Admin iniciado</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DANGER ZONE -->
+      <div class="card" style="border-color:rgba(192,57,43,.25)">
+        <div class="card-header" style="border-color:rgba(192,57,43,.25)">
+          <span class="ch-icon">⚠️</span>
+          <span class="ch-title" style="color:var(--danger)">Zona Peligrosa</span>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-danger btn-sm" id="btn-reset">🔄 Reset Completo</button>
+          </div>
+          <div style="font-size:11px;color:rgba(192,57,43,.6);margin-top:8px">
+            El reset borra todos los jugadores y puntos. No se puede deshacer.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="admin-toast">—</div>
+
+<script src="/shared/runtime-config.js"></script>
+<script src="/shared/audio-manager.js"></script>
+<script src="/shared/collage.js"></script>
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════
+let adminPw = '';
+let ws = null;
+let connected = false;
+let serverState = null;
+const pendingUiActions = new Set();
+
+const TEAM_COLOR = {
+  rojo:'#c0392b', azul:'#2980b9',
+  amarillo:'#d4ac0d', verde:'#27ae60',
+};
+const GAME_ID_MAP = {
+  'EL IMPOSTOR':'impostor',
+  'EL PINTAMONAS':'pintamonas',
+  'CONTRABANDO':'contrabando',
+  'EL MENTIROSO':'mentiroso',
+  'CASO CERRADO':'caso',
+  'ÚLTIMO EXAMEN':'examen',
+};
+const GAME_ICONS = {
+  impostor:'🕵️', pintamonas:'🎨', contrabando:'📦',
+};
+
+// ══════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════
+function $(id){ return document.getElementById(id); }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function toast(msg, isError=false){
+  const t = $('admin-toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError?' error':'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function log(msg){
+  const el = $('log-list');
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.innerHTML = `<span class="log-time">${t}</span><span class="log-msg">${msg}</span>`;
+  el.prepend(item);
+  while(el.children.length > 80) el.removeChild(el.lastChild);
+}
+
+async function api(path, body){
+  const payload = body ? { ...body } : null;
+  if (payload && !payload.commandId) payload.commandId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let r;
+  try {
+    r = await fetch(LUN.apiUrl(path), {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        'Content-Type':'application/json',
+        'x-admin': adminPw,
+      },
+      body: payload ? JSON.stringify(payload) : undefined,
+    });
+  } catch {
+    throw new Error('Backend no conectado');
+  }
+  const text = await r.text();
+  let d = {};
+  try { d = text ? JSON.parse(text) : {}; }
+  catch { throw new Error('Backend no conectado'); }
+  if(!r.ok) throw new Error(r.status === 401 ? 'Contraseña incorrecta' : (d.error || 'Backend no conectado'));
+  return d;
+}
+
+// ══════════════════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════════════════
+$('login-btn').addEventListener('click', doLogin);
+$('pw-input').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+async function doLogin(){
+  const pw = $('pw-input').value;
+  if(!pw) return;
+  adminPw = pw;
+  try {
+    await api('/api/admin/state');
+    $('login-screen').style.display = 'none';
+    $('admin-app').style.display = 'block';
+    init();
+  } catch (err) {
+    const msg = err?.message || 'No se pudo conectar';
+    const errorEl = $('login-error');
+    if (errorEl) errorEl.textContent = msg;
+    $('login-error').classList.add('show');
+    adminPw = '';
+    setTimeout(()=>$('login-error').classList.remove('show'), 2000);
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+function init(){
+  connectWS();
+  setupGuidedFlow();
+  setupPhaseButtons();
+  setupGameButtons();
+  setupMusicButtons();
+  setupAudioButtons();
+  setupAnnounceButtons();
+  setupVoteButtons();
+  setupDangerButtons();
+  setupContrabandoButtons();
+  setupMentirosoButtons();
+  setupRecoveryButtons();
+  setupStressButtons();
+  $('btn-clear-log').addEventListener('click', ()=>{ $('log-list').innerHTML=''; });
+  $('btn-total-guests').addEventListener('click', setTotalGuests);
+  log('Admin conectado');
+}
+
+function pendingContrabandoTeam(){
+  const gs = serverState?.gameState;
+  return (gs?.teams||[]).find(t=>!gs.teamProgress?.[t.id]?.done)?.id || null;
+}
+
+function setupContrabandoButtons(){
+  $('btn-contrabando-next')?.addEventListener('click', async ()=>{
+    try{ const r = await api('/api/admin/contrabando/next', {}); if(r.state){ serverState = r.state; render(r.state); } log('Contrabando: siguiente accion segura'); }
+    catch(e){ toast(e.message, true); }
+  });
+  $('btn-contrabando-event')?.addEventListener('click', async ()=>{
+    try{
+      const r = await api('/api/admin/contrabando/event', {});
+      if(r.state){ serverState = r.state; render(r.state); }
+      log('Contrabando: evento especial');
+    }
+    catch(e){ toast(e.message, true); }
+  });
+  $('btn-contrabando-auto-captains')?.addEventListener('click', async ()=>{
+    try{
+      const r = await api('/api/admin/contrabando/auto-captains', {});
+      if(r.state){ serverState = r.state; render(r.state); }
+      log('Contrabando: capitanes automaticos');
+      toast('Capitanes asignados');
+    }catch(e){ toast(e.message, true); }
+  });
+  $('btn-contrabando-accept')?.addEventListener('click', ()=>validateContrabando(pendingContrabandoTeam(), true));
+  $('btn-contrabando-reject')?.addEventListener('click', ()=>validateContrabando(pendingContrabandoTeam(), false));
+  $('contrabando-pending')?.addEventListener('click', e=>{
+    const btn = e.target.closest('[data-cb-validate]');
+    if(btn) return validateContrabando(btn.dataset.team, btn.dataset.cbValidate === 'accept', btn);
+    const missionBtn = e.target.closest('[data-cb-mission]');
+    if(missionBtn) return updateContrabandoMission(missionBtn.dataset.team, missionBtn.dataset.cbMission);
+    const extraBtn = e.target.closest('[data-cb-extra]');
+    if(extraBtn) return addContrabandoExtra(extraBtn.dataset.team);
+  });
+  $('players-list')?.addEventListener('change', async e=>{
+    const sel = e.target.closest('[data-cb-team-select]');
+    if(!sel) return;
+    try{
+      const result = await api('/api/admin/contrabando/team', { playerId:sel.dataset.playerId, team:sel.value });
+      if(result.state){ serverState = result.state; render(result.state); }
+      log('Contrabando: equipo actualizado');
+    }catch(err){ toast(err.message, true); }
+  });
+  $('contrabando-pending')?.addEventListener('change', async e=>{
+    const sel = e.target.closest('[data-cb-captain-select]');
+    if(!sel) return;
+    await setContrabandoCaptain(sel.dataset.team, sel.value);
+  });
+}
+
+function setupMentirosoButtons(){
+  $('btn-mentiroso-next')?.addEventListener('click', async ()=>{
+    try{ const r = await api('/api/admin/mentiroso/next', {}); if(r.state){ serverState = r.state; render(r.state); } log('Mentiroso: siguiente accion segura'); }
+    catch(e){ toast(e.message, true); }
+  });
+  $('btn-mentiroso-pause')?.addEventListener('click', async ()=>{
+    try{ const r = await api('/api/admin/mentiroso/pause', {}); if(r.state){ serverState = r.state; render(r.state); } log('Mentiroso: pausa'); }
+    catch(e){ toast(e.message, true); }
+  });
+  $('btn-mentiroso-resume')?.addEventListener('click', async ()=>{
+    try{ const r = await api('/api/admin/mentiroso/resume', {}); if(r.state){ serverState = r.state; render(r.state); } log('Mentiroso: reanudar'); }
+    catch(e){ toast(e.message, true); }
+  });
+  $('btn-mentiroso-safe-reset')?.addEventListener('click', async ()=>{
+    if(!confirm('Reiniciar El Mentiroso repartiendo una baraja nueva?')) return;
+    try{ const r = await api('/api/admin/mentiroso/safe-reset', {}); if(r.state){ serverState = r.state; render(r.state); } log('Mentiroso: safe reset'); }
+    catch(e){ toast(e.message, true); }
+  });
+  $('btn-mentiroso-cancel')?.addEventListener('click', async ()=>{
+    if(!confirm('Cancelar El Mentiroso y volver al hub?')) return;
+    try{ const r = await api('/api/admin/mentiroso/cancel', {}); if(r.state){ serverState = r.state; render(r.state); } }
+    catch(e){ toast(e.message, true); }
+  });
+}
+
+async function updateContrabandoMission(team, action){
+  try{
+    const path = action === 'skip' ? '/api/admin/contrabando/mission/skip' : '/api/admin/contrabando/mission/cancel';
+    const result = await api(path, { team });
+    if(result.state){ serverState = result.state; render(result.state); }
+    log(`Contrabando: misión ${action === 'skip' ? 'saltada' : 'cancelada'}`);
+  }catch(e){ toast(e.message, true); }
+}
+
+async function addContrabandoExtra(team){
+  const raw = prompt('Puntos extra para este equipo (+/-):', '25');
+  if(raw == null) return;
+  const points = Number(raw);
+  if(!Number.isFinite(points) || !points) return toast('Puntos inválidos', true);
+  try{
+    const result = await api('/api/admin/contrabando/extra-points', { team, points, reason:'Ajuste admin' });
+    if(result.state){ serverState = result.state; render(result.state); }
+    log(`Contrabando: ${points > 0 ? '+' : ''}${points} puntos extra`);
+  }catch(e){ toast(e.message, true); }
+}
+
+async function validateContrabando(team, accepted){
+  if(!team) return toast('No hay entrega pendiente', true);
+  try{
+    const result = await api('/api/admin/contrabando/validate', {
+      team,
+      accepted,
+    });
+    if(result.state){ serverState = result.state; render(result.state); }
+    const recipients = result.submission?.recipients?.length ?? result.submission?.recipientsCount;
+    log(`Contrabando: entrega ${accepted ? 'aceptada' : 'rechazada'}${accepted && recipients != null ? ` · puntos a ${recipients}` : ''}`);
+  }catch(e){ toast(e.message, true); }
+}
+
+// ══════════════════════════════════════════════════════════
+// WEBSOCKET
+// ══════════════════════════════════════════════════════════
+async function setContrabandoCaptain(team, playerId){
+  if(!team || !playerId) return toast('Elige un lider valido', true);
+  const key = `captain:${team}`;
+  if(pendingUiActions.has(key)) return;
+  pendingUiActions.add(key);
+  try{
+    const result = await api('/api/admin/contrabando/captain', { team, playerId });
+    if(result.state){ serverState = result.state; render(result.state); }
+    log('Contrabando: lider actualizado');
+    toast('Lider elegido');
+  }catch(e){
+    toast(e.message, true);
+    if(serverState) render(serverState);
+  }finally{
+    pendingUiActions.delete(key);
+  }
+}
+
+async function validateContrabando(team, accepted, sourceBtn=null){
+  if(!team) return toast('No hay entrega pendiente', true);
+  const key = `validate:${team}`;
+  if(pendingUiActions.has(key)) return;
+  pendingUiActions.add(key);
+  const oldText = sourceBtn?.textContent;
+  if(sourceBtn){
+    sourceBtn.disabled = true;
+    sourceBtn.textContent = accepted ? 'Aceptando...' : 'Rechazando...';
+  }
+  try{
+    const result = await api('/api/admin/contrabando/validate', { team, accepted });
+    if(result.state){ serverState = result.state; render(result.state); }
+    const recipients = result.submission?.recipients?.length ?? result.submission?.recipientsCount;
+    log(`Contrabando: entrega ${accepted ? 'aceptada' : 'rechazada'}${accepted && recipients != null ? ` - puntos a ${recipients}` : ''}`);
+    toast(accepted ? 'Entrega aceptada' : 'Entrega rechazada');
+  }catch(e){
+    toast(e.message, true);
+  }finally{
+    pendingUiActions.delete(key);
+    if(sourceBtn){
+      sourceBtn.disabled = false;
+      sourceBtn.textContent = oldText;
+    }
+  }
+}
+
+function connectWS(){
+  ws = new WebSocket(LUN.wsUrl());
+
+  ws.onopen = ()=>{
+    connected = true;
+    ws.send(JSON.stringify({ type:'role', role:'admin' }));
+    $('admin-conn-dot').className = 'conn-dot';
+    $('admin-conn-text').textContent = 'Conectado';
+    log('WebSocket conectado');
+  };
+
+  ws.onmessage = (e)=>{
+    try{
+      const msg = JSON.parse(e.data);
+      if(msg.type==='state' || msg.type==='admin_state'){
+        serverState = msg.data;
+        render(msg.data);
+      }
+    }catch{}
+  };
+
+  ws.onclose = ()=>{
+    connected = false;
+    $('admin-conn-dot').className = 'conn-dot off';
+    $('admin-conn-text').textContent = 'Desconectado';
+    setTimeout(connectWS, 3000);
+  };
+}
+
+// ══════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════
+function render(sv){
+  if(!sv) return;
+
+  // Phase badge
+  $('current-phase-badge').textContent = sv.phase || '—';
+
+  // Phase buttons
+  document.querySelectorAll('.phase-btn').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.phase === sv.phase);
+  });
+
+  renderFlow(sv);
+  renderAdminLog(sv);
+
+  // Players
+  renderPlayers(sv);
+
+  // Games
+  renderGames(sv);
+
+  // Vote
+  renderVote(sv);
+
+  // Music
+  renderMusic(sv);
+
+  // Impostor
+  renderImpostorAdmin(sv);
+  renderCasoAdmin(sv);
+  renderContrabandoAdmin(sv);
+  renderMentirosoAdmin(sv);
+  renderExamenAdmin(sv);
+}
+
+function renderFlow(sv){
+  const connected = (sv.players||[]).filter(p=>p.connected).length;
+  const rec = sv.recommendedAction || { action:'safe_reset', label:'Safe reset' };
+  $('flow-phase').textContent = sv.phase || '-';
+  $('flow-game').textContent = sv.activeGame || (sv.phase !== 'STANDBY' ? sv.round?.winner?.label : '') || '-';
+  $('flow-players').textContent = `${connected}/${sv.totalGuests||20}`;
+  $('flow-lock').textContent = sv.transitionLock ? 'Bloqueado' : 'Libre';
+  $('btn-flow-next').textContent = rec.label || 'Accion recomendada';
+  $('btn-flow-next').dataset.flowAction = rec.action || 'safe_reset';
+  $('btn-flow-next').disabled = !!sv.transitionLock;
+  const err = $('flow-error');
+  if(sv.flowError?.message){
+    err.textContent = `${sv.flowError.message} · Estado: ${sv.phase}`;
+    err.classList.add('show');
+  }else{
+    err.classList.remove('show');
+  }
+  document.querySelectorAll('[data-flow-action]').forEach(btn=>{
+    btn.disabled = !!sv.transitionLock;
+  });
+}
+
+function renderAdminLog(sv){
+  if(!Array.isArray(sv.adminLog) || !sv.adminLog.length) return;
+  const el = $('log-list');
+  el.innerHTML = sv.adminLog.slice(0,80).map(item=>{
+    const d = new Date(item.ts || Date.now());
+    const t = d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+    const color = item.level === 'error' ? 'var(--danger)' : item.level === 'warn' ? 'var(--ambar)' : 'var(--crema)';
+    return `<div class="log-item"><span class="log-time">${t}</span><span class="log-msg" style="color:${color}">${item.message}</span></div>`;
+  }).join('');
+}
+
+function renderPlayers(sv){
+  const players = sv.players || [];
+  const connected = players.filter(p=>p.connected);
+  $('player-count-badge').textContent = `${connected.length} conectados`;
+
+  if(!players.length){
+    $('players-list').innerHTML = '<div style="font-size:13px;color:rgba(243,231,211,.4);padding:8px 0">Sin jugadores aún…</div>';
+    return;
+  }
+
+  const sorted = [...players].sort((a,b)=>(b.points||0)-(a.points||0));
+  const cb = sv.gameState?.type === 'contrabando' ? sv.gameState : null;
+  const canEditCbTeams = cb && ['CONTRABANDO_SETUP','CONTRABANDO_TEAM_REVEAL','CONTRABANDO_BRIEFING'].includes(cb.status);
+  $('players-list').innerHTML = sorted.map(p=>{
+    const col = TEAM_COLOR[p.team]||'#888';
+    const cbTeamSelect = canEditCbTeams ? `<select data-cb-team-select data-player-id="${p.id}" style="font-size:11px;background:rgba(0,0,0,.25);color:var(--crema);border:1px solid var(--border);padding:3px 4px">
+      ${(cb.teams||[]).map(t=>`<option value="${t.id}" ${p.team===t.id?'selected':''}>${t.name||t.id}</option>`).join('')}
+    </select>` : `<div class="pr-team">${p.team||'—'}</div>`;
+    return `
+      <div class="player-row${p.connected?'':' pr-offline'}">
+        <span class="pr-dot" style="background:${col}"></span>
+        <div style="flex:1">
+          <div class="pr-name">${p.name}</div>
+          ${cbTeamSelect}
+        </div>
+        <div class="pr-pts">${p.points||0}</div>
+        <div class="pr-actions">
+          <input type="number" class="pt-input" value="10" min="-999" max="999" id="pt-${p.id}">
+          <button class="btn btn-verde btn-sm" onclick="addPoints('${p.id}',1)">+</button>
+          <button class="btn btn-ghost btn-sm" onclick="addPoints('${p.id}',-1)">−</button>
+          <button class="btn btn-danger btn-sm" onclick="kickPlayer('${p.id}','${p.name}')">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderGames(sv){
+  const games = sv.games || [];
+  const played = new Set(sv.gamesPlayed || []);
+  $('games-list').innerHTML = games.map(g=>{
+    const isPlayed = played.has(g.id);
+    const isCurrent = sv.activeGame === g.name;
+    return `
+      <div class="game-item">
+        <span class="gi-icon">${GAME_ICONS[g.id]||'🎮'}</span>
+        <div class="gi-info">
+          <div class="gi-name" style="color:${isCurrent?'var(--ambar)':'var(--crema)'}">${g.name}</div>
+          <div class="gi-tag">${g.tag}</div>
+        </div>
+        ${isPlayed?'<span class="gi-played">jugado</span>':''}
+        <button class="btn btn-primary btn-sm" onclick="startGame('${g.id}')">▶</button>
+      </div>`;
+  }).join('');
+}
+
+function renderVote(sv){
+  const vote = sv.vote;
+  if(!vote || !vote.open){
+    $('voting-card').style.display = 'none';
+    return;
+  }
+  $('voting-card').style.display = 'block';
+  $('vote-total-badge').textContent = `${vote.total||0} votos`;
+
+  const total = Math.max(vote.total||0, 1);
+  const colors = ['#ff4f93','#3a86ff','#aec53a','#c98cf2','#e58b58','#e8be3e'];
+  $('vote-bars').innerHTML = (vote.options||[]).map((opt,i)=>{
+    const pct = Math.round((opt.count||0)/total*100);
+    return `
+      <div class="vote-bar-wrap">
+        <div class="vote-bar-label">
+          <span>${opt.label}</span>
+          <span>${opt.count||0} (${pct}%)</span>
+        </div>
+        <div class="vote-bar-track">
+          <div class="vote-bar-fill" style="width:${pct}%;background:${colors[i%colors.length]}"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderMusic(sv){
+  const m = sv.music;
+  renderAudio(sv);
+  if(m?.current?.title){
+    $('now-playing-admin').innerHTML = `
+      <div class="now-playing">
+        <span class="np-icon">🎵</span>
+        <div class="np-info">
+          <div class="np-title">${m.current.title}</div>
+          <div class="np-artist">${m.current.artist||'—'}</div>
+        </div>
+      </div>`;
+  } else {
+    $('now-playing-admin').innerHTML = '<div style="font-size:12px;color:rgba(243,231,211,.4);padding:8px 0">Sin canción activa</div>';
+  }
+
+  // Suggestions
+  const sugs = (m?.suggestions||[]).slice().reverse().slice(0,15);
+  if(!sugs.length){
+    $('suggestions-list').innerHTML = '<div style="font-size:12px;color:rgba(243,231,211,.3)">Sin sugerencias aún</div>';
+  } else {
+    $('suggestions-list').innerHTML = sugs.map(s=>`
+      <div style="padding:6px 8px;background:rgba(255,255,255,.04);border-radius:6px;display:flex;gap:8px;align-items:center;cursor:pointer"
+           onclick="setSuggestion('${s.title.replace(/'/g,'&apos;')}','${(s.artist||'').replace(/'/g,'&apos;')}')">
+        <span style="font-size:14px">🎵</span>
+        <div style="flex:1">
+          <div style="font-family:'Caveat',cursive;font-size:16px;color:var(--crema)">${s.title}</div>
+          <div style="font-size:10px;color:var(--ambar)">${s.artist||''} — por ${s.addedBy||'?'}</div>
+        </div>
+        <span style="font-size:10px;color:var(--verde)">▶ usar</span>
+      </div>`).join('');
+  }
+}
+
+function renderAudio(sv){
+  const a = sv.audio || { masterVolume:.85, musicVolume:.36, sfxVolume:.78, muted:false };
+  const set = (id, value) => {
+    const input = $(id);
+    const label = $(`${id}-label`);
+    const pct = Math.round((Number(value) || 0) * 100);
+    if(input && document.activeElement !== input) input.value = pct;
+    if(label) label.textContent = `${pct}%`;
+  };
+  set('audio-master', a.masterVolume);
+  set('audio-music', a.musicVolume);
+  set('audio-sfx', a.sfxVolume);
+  const mute = $('btn-audio-mute');
+  if(mute){
+    mute.textContent = a.muted ? 'Reactivar audio' : 'Mute emergencia';
+    mute.classList.toggle('btn-danger', !a.muted);
+    mute.classList.toggle('btn-verde', !!a.muted);
+  }
+  if(window.LUNAudio) window.LUNAudio.setVolume(a);
+}
+
+function renderExamenAdmin(sv){
+  const card = $('examen-admin-card');
+  if(!card) return;
+  const adm = sv.examenAdmin;
+  if(!adm || adm.type !== 'examen'){
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const [tA, tB] = adm.teamOrder || ['rojo','azul'];
+  const labels = adm.teamLabels || {};
+  const scores = adm.teamScores || {};
+  const progress = adm.progress || {};
+  const statusLine = `${adm.status||'-'} · ${adm.nextSafeAction||''}${adm.isSteal?' · ¡REBOTE!':''}`;
+  $('examen-status').textContent = statusLine;
+  const cq = adm.fullCurrentQuestion || adm.currentQuestion;
+  if(cq){
+    const ans = (adm.fullCurrentQuestion && adm.fullCurrentQuestion.answer) ? `<div style="margin-top:6px;color:var(--verde)"><b>Respuesta esperada:</b> ${escapeHtml(adm.fullCurrentQuestion.answer)}</div>` : '';
+    const answererName = adm.currentAnswererId ? (sv.players||[]).find(p=>p.id===adm.currentAnswererId)?.name || '' : '';
+    const respondLine = answererName ? `<div style="margin-top:6px;color:#ffd2a0"><b>Responde:</b> ${escapeHtml(answererName)}</div>` : '<div style="margin-top:6px;color:rgba(243,231,211,.55)">Sin respondedor asignado (cualquier miembro)</div>';
+    $('examen-current').innerHTML = `
+      <div><b>${escapeHtml(cq.letter||'?')} · ${escapeHtml(cq.subject||'')} · ${escapeHtml(cq.difficulty||'')} · ${cq.points||0} pts</b></div>
+      <div style="margin-top:4px">${escapeHtml(cq.question||'')}</div>
+      ${ans}
+      ${respondLine}
+    `;
+  } else {
+    $('examen-current').innerHTML = 'Sin pregunta activa · usa "Lanzar pregunta"';
+  }
+  $('examen-score-a').textContent = `${labels[tA]||tA}: ${scores[tA]||0} (${progress[tA]?.answered||0}/${progress[tA]?.total||0})`;
+  $('examen-score-a').style.background = adm.currentTeam === tA ? 'rgba(192,57,43,.35)' : 'rgba(192,57,43,.15)';
+  $('examen-score-b').textContent = `${labels[tB]||tB}: ${scores[tB]||0} (${progress[tB]?.answered||0}/${progress[tB]?.total||0})`;
+  $('examen-score-b').style.background = adm.currentTeam === tB ? 'rgba(41,128,185,.35)' : 'rgba(41,128,185,.15)';
+  // poblar selects con miembros del equipo activo
+  const activeTeam = adm.currentTeam;
+  const members = (adm.teamMembers||{})[activeTeam] || [];
+  const sel = $('examen-answerer-select');
+  if(sel){
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— libre —</option>' + members.map(m=>`<option value="${m.id}" ${adm.lastAnswerer?.[activeTeam]===m.id?'disabled':''}>${escapeHtml(m.name)}${adm.lastAnswerer?.[activeTeam]===m.id?' (último)':''}</option>`).join('');
+    if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur;
+  }
+  const allMembers = ((adm.teamMembers||{})[tA]||[]).concat((adm.teamMembers||{})[tB]||[]);
+  const awSel = $('examen-award-player');
+  if(awSel){
+    const cur = awSel.value;
+    awSel.innerHTML = allMembers.map(m=>`<option value="${m.id}">${escapeHtml(m.name)} (${m.points||0})</option>`).join('');
+    if(cur && [...awSel.options].some(o=>o.value===cur)) awSel.value = cur;
+  }
+  const log = $('examen-log');
+  if(log) log.innerHTML = (adm.log||[]).slice(-15).map(l=>`<div>${escapeHtml(l)}</div>`).join('');
+  $('btn-examen-next').textContent = adm.nextSafeAction || 'Siguiente Acción Segura';
+  // Disable mutually exclusive
+  const canValidate = !!cq;
+  $('btn-examen-correct').disabled = !canValidate;
+  $('btn-examen-wrong').disabled = !canValidate;
+  $('btn-examen-pass').disabled = !canValidate || adm.isSteal;
+  $('btn-examen-skip').disabled = !canValidate;
+  $('btn-examen-launch').disabled = !!cq;
+}
+
+function renderCasoAdmin(sv){
+  const gs = sv.gameState?.type === 'caso' ? sv.gameState : null;
+  const card = $('caso-admin-card');
+  if(!card) return;
+  if(!gs){
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const caso = gs.caso || gs.caseData || {};
+  const roles = gs.roles || {};
+  const votes = `${gs.voteCount || 0}/${gs.voteTotal || 0}`;
+  const remain = gs.phaseEndsAt ? Math.max(0, Math.ceil((gs.phaseEndsAt - Date.now()) / 1000)) : 0;
+  $('caso-status').textContent = `${gs.phaseLabel || gs.phase || '-'} | ${gs.paused ? 'PAUSA' : (remain ? remain+'s' : 'sin reloj')} | Votos ${votes} | ${gs.nextSafeAction || ''}`;
+  // Resolver IDs a nombres usando sv.players (el server expone *Id, no objetos)
+  const nameById = (id) => (sv.players||[]).find(p=>p.id===id)?.name || id || '';
+  const accusedName   = roles.accusedId   ? nameById(roles.accusedId)   : (roles.accused?.name   || '');
+  const defenseName   = roles.defenseId   ? nameById(roles.defenseId)   : (roles.defense?.name   || '');
+  const prosecutorName= roles.prosecutorId? nameById(roles.prosecutorId): (roles.prosecutor?.name|| '');
+  const witnessList   = (roles.witnessIds || (roles.witnesses||[]).map(w=>w.id||w)).filter(Boolean);
+  const juryList      = (roles.juryIds    || (roles.jury||[]).map(j=>j.id||j)).filter(Boolean);
+  const roleLine = [
+    accusedName   ? `Acusado: ${accusedName}`     : '',
+    defenseName   ? `Defensa: ${defenseName}`     : '',
+    prosecutorName? `Fiscal: ${prosecutorName}`   : '',
+  ].filter(Boolean).join(' | ');
+  const witnesses = witnessList.map((id,i)=>`T${i+1}: ${escapeHtml(nameById(id))}`).join(' | ');
+  const truth = gs.truthRevealed && caso.truthText ? `<div style="margin-top:6px;color:var(--verde)"><b>Verdad:</b> ${escapeHtml(caso.isGuilty ? 'CULPABLE' : 'INOCENTE')} - ${escapeHtml(caso.truthText)}</div>` : '';
+  $('caso-detail').innerHTML = `
+    <div><b>${escapeHtml(caso.titulo || caso.title || 'Caso Cerrado')}</b></div>
+    <div>${escapeHtml(caso.desc || caso.accusation || '')}</div>
+    <div style="margin-top:6px;color:rgba(243,231,211,.65)">${escapeHtml(caso.setting || '')}</div>
+    <div style="margin-top:6px;color:var(--ambar)">${escapeHtml(roleLine || 'Roles pendientes')}</div>
+    <div style="margin-top:6px">${witnesses || 'Testigos pendientes'}</div>
+    <div style="margin-top:6px">Jurado: ${juryList.map(id=>escapeHtml(nameById(id))).join(', ') || '-'}</div>
+    <div style="margin-top:6px">Votos: culpable ${gs.veredictoCounts?.culpable || 0} / inocente ${gs.veredictoCounts?.inocente || 0}</div>
+    ${truth}
+  `;
+  if($('caso-phase-select')) $('caso-phase-select').value = gs.phase || $('caso-phase-select').value;
+}
+
+// ══════════════════════════════════════════════════════════
+// ACTIONS
+// ══════════════════════════════════════════════════════════
+function renderImpostorAdmin(sv){
+  const gs = sv.impostorAdmin || (sv.gameState?.type === 'impostor' ? sv.gameState : null);
+  const card = $('impostor-admin-card');
+  if(!gs){
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const votes = gs.voteCount ?? Object.keys(gs.votes||{}).length;
+  const total = gs.voteTotal ?? (sv.players||[]).filter(p=>p.connected).length;
+  $('impostor-status').textContent = `${gs.status || gs.phase} | Ronda ${gs.round || 1} | Votos ${votes}/${total} | ${gs.nextSafeAction || ''}`;
+  const imps = (gs.impostors || []).map(p=>p.name || p.id).join(', ') || 'sin repartir';
+  const turn = gs.currentTurn?.name ? `Turno: ${gs.currentTurn.name}` : '';
+  $('impostor-secret-admin').innerHTML = `
+    <div><b>Palabra:</b> ${gs.word || '-'} &nbsp; <b>Pista:</b> ${gs.hint || '-'}</div>
+    <div><b>Impostores:</b> ${imps}</div>
+    <div>${turn}</div>
+  `;
+  const canPair = ['IMPOSTOR_LOBBY','IMPOSTOR_GENERATING'].includes(gs.status) && !gs.rolesLocked;
+  $('btn-impostor-pair').disabled = !canPair;
+  $('btn-impostor-next').textContent = gs.nextSafeAction || 'Siguiente Accion Segura';
+}
+
+function renderContrabandoAdmin(sv){
+  const gs = sv.gameState?.type === 'contrabando' ? sv.gameState : null;
+  const card = $('contrabando-admin-card');
+  if(!card) return;
+  if(!gs){
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const left = gs.timerEnd ? Math.max(0, Math.ceil((gs.timerEnd - Date.now())/1000)) : 0;
+  const active = ['CONTRABANDO_ACTIVE','CONTRABANDO_EVENT','CONTRABANDO_VALIDATION','CONTRABANDO_FINAL_RUSH'].includes(gs.status);
+  const ended = gs.status === 'CONTRABANDO_END';
+  const leftLabel = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  $('btn-contrabando-next').textContent = gs.nextSafeAction || 'Siguiente acción segura';
+  $('contrabando-status').textContent = `${gs.status || gs.phase} | Operación cronometrada | ${leftLabel}`;
+  const pendingEl = $('contrabando-pending');
+  const pendingSig = JSON.stringify({
+    status: gs.status,
+    active,
+    teams: (gs.teams||[]).map(t=>[
+      t.id,t.name,t.box,
+      gs.scores?.[t.id]||0,
+      gs.itemsByTeam?.[t.id]?.objeto||'',
+      gs.teamProgress?.[t.id]?.index||0,
+      gs.teamProgress?.[t.id]?.accepted||0,
+      gs.teamProgress?.[t.id]?.rejected||0,
+      gs.teamProgress?.[t.id]?.lastPoints||0,
+      gs.captains?.[t.id] || t.captainId || '',
+      gs.tokens?.[t.id] || 0,
+      JSON.stringify(gs.teamProgress?.[t.id]?.lastBreakdown||null)
+    ])
+  });
+  if(pendingEl && pendingEl.dataset.sig !== pendingSig){
+    pendingEl.dataset.sig = pendingSig;
+    pendingEl.innerHTML = (gs.teams||[]).map(t=>{
+    const progress = gs.teamProgress?.[t.id] || {};
+    const item = gs.itemsByTeam?.[t.id];
+    const route = (progress.index || 0) + 1;
+    const accepted = progress.accepted || 0;
+    const rejected = progress.rejected || 0;
+    const bd = progress.lastBreakdown;
+    const members = (sv.players||[]).filter(p=>p.team === t.id && p.teamGameId === 'contrabando');
+    const captainId = gs.captains?.[t.id] || t.captainId || '';
+    const captainName = members.find(p=>p.id === captainId)?.name || 'sin lider';
+    const captainOptions = members.map(p=>`<option value="${p.id}" ${p.id===captainId?'selected':''}>${p.name}</option>`).join('');
+    const breakdown = bd && !bd.rejected ? [
+      `base ${bd.base||0}`,
+      bd.speed ? `vel +${bd.speed}` : null,
+      bd.streak ? `racha +${bd.streak}` : null,
+      bd.modifier ? `mod +${bd.modifier}` : null,
+      bd.rejectionPenalty ? `rech -${bd.rejectionPenalty}` : null,
+      bd.multiplier > 1 ? `x${bd.multiplier}` : null,
+    ].filter(Boolean).join(' · ') : (bd?.rejected ? `Último rechazo · penalización acumulada ${bd.routeRejects||0}` : 'Sin entregas validadas todavía');
+    return `<div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:rgba(255,255,255,.04)">
+      <div><b>${t.name}</b> · ${item?.objeto || 'sin ruta'} · ${gs.scores?.[t.id]||0} pts</div>
+      <div style="font-size:11px;color:rgba(243,231,211,.72);margin:5px 0">Ruta ${route} · ${accepted} aceptadas · ${rejected} rechazadas · ${t.box}</div>
+      <div style="font-size:11px;color:rgba(174,197,58,.9);margin:5px 0">Última puntuación: +${progress.lastPoints||0} · ${breakdown}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:11px;color:rgba(243,231,211,.78)">
+        <span style="min-width:92px;color:#c08a3e;text-transform:uppercase;letter-spacing:.12em">lider</span>
+        <select data-cb-captain-select data-team="${t.id}" ${active ? 'disabled' : ''} style="flex:1;background:rgba(0,0,0,.25);color:var(--crema);border:1px solid var(--border);border-radius:6px;padding:5px 7px">
+          <option value="">Elegir lider...</option>${captainOptions}
+        </select>
+        <span>${captainName}</span>
+      </div>
+      <div style="font-size:11px;color:#ffd2a0;margin:5px 0">Fichas disponibles: ${gs.tokens?.[t.id] ?? 0}</div>
+      ${active ? `<button class="btn btn-verde btn-sm" data-cb-validate="accept" data-team="${t.id}">Aceptar ${t.box}</button>
+      <button class="btn btn-danger btn-sm" data-cb-validate="reject" data-team="${t.id}">Rechazar</button>
+      <button class="btn btn-ghost btn-sm" data-cb-mission="skip" data-team="${t.id}">Saltar</button>
+      <button class="btn btn-ghost btn-sm" data-cb-mission="cancel" data-team="${t.id}">Cancelar</button>
+      <button class="btn btn-primary btn-sm" data-cb-extra data-team="${t.id}">Extra</button>`:''}
+    </div>`;
+    }).join('');
+  }
+  const anyPending = active && !ended && (gs.teams||[]).length > 0;
+  $('btn-contrabando-accept').disabled = !anyPending;
+  $('btn-contrabando-reject').disabled = !anyPending;
+}
+
+function updateContrabandoAdminTick(){
+  const gs = serverState?.gameState?.type === 'contrabando' ? serverState.gameState : null;
+  if(!gs) return;
+  const left = gs.timerEnd ? Math.max(0, Math.ceil((gs.timerEnd - Date.now())/1000)) : 0;
+  const leftLabel = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  const el = $('contrabando-status');
+  if(el) el.textContent = `${gs.status || gs.phase} | OperaciÃ³n cronometrada | ${leftLabel}`;
+}
+
+setInterval(()=>{
+  updateContrabandoAdminTick();
+}, 500);
+
+function renderMentirosoAdmin(sv){
+  const gs = sv.gameState?.type === 'mentiroso' ? sv.gameState : null;
+  const card = $('mentiroso-admin-card');
+  if(!card) return;
+  card.style.display = gs ? 'block' : 'none';
+  if(!gs) return;
+  const status = gs.status || gs.phase || 'MENTIROSO_SETUP';
+  // El public state del Mentiroso expone currentPlayerId + players[], no currentTurnName.
+  const nameByIdMt = (id) => (gs.players||[]).find(p=>p.id===id)?.name
+                          || (sv.players||[]).find(p=>p.id===id)?.name
+                          || '-';
+  const turnName = gs.currentTurnName || (gs.currentPlayerId ? nameByIdMt(gs.currentPlayerId) : '-');
+  $('mentiroso-status').textContent = `${status.replace('MENTIROSO_', '')} | Turno: ${turnName}`;
+  const ch = gs.challenge || (gs.challengerId ? { challengerName:nameByIdMt(gs.challengerId), targetName:gs.lastReveal?.targetName || nameByIdMt(gs.currentPlayerId) } : null);
+  const challenge = ch
+    ? `Desafio: ${ch.challengerName || '-'} acusa a ${ch.targetName || '-'}`
+    : 'Sin desafio pendiente';
+  const cp = gs.currentPlay || (gs.currentDeclaration ? {
+    playerName: nameByIdMt(gs.currentPlayerId),
+    count: gs.lastPlayedCards?.length || 0,
+    declared: gs.currentTargetRank || gs.currentDeclaration,
+  } : null);
+  const play = cp
+    ? `${cp.playerName || '-'} declara ${cp.count || 0} carta(s): ${cp.declared || '-'}`
+    : 'Sin jugada declarada';
+  const pileSize = gs.pileSize != null ? gs.pileSize : (gs.discardPile?.length || 0);
+  $('mentiroso-detail').innerHTML = `
+    Monton: <b>${pileSize}</b> carta(s)<br>
+    ${play}<br>
+    ${challenge}<br>
+    Accion segura: ${gs.nextSafeAction || '-'}
+  `;
+  if($('btn-mentiroso-pause')) $('btn-mentiroso-pause').disabled = !!gs.paused || status === 'MENTIROSO_GAME_END';
+  if($('btn-mentiroso-resume')) $('btn-mentiroso-resume').disabled = !gs.paused;
+  $('mentiroso-players').innerHTML = (gs.order || []).map((row, idx)=>{
+    const current = row.id === gs.currentTurn;
+    return `<div style="display:grid;grid-template-columns:26px 1fr 90px;gap:8px;align-items:center;background:${current?'rgba(174,197,58,.16)':'rgba(255,255,255,.04)'};border:1px solid ${current?'rgba(174,197,58,.42)':'var(--border)'};border-radius:8px;padding:7px 8px">
+      <div style="color:var(--ambar);font-family:'Anton'">${idx+1}</div>
+      <div><b>${row.name}</b>${current?' <span style="color:var(--verde)">turno</span>':''}</div>
+      <div style="font-family:'Anton';font-size:22px;color:var(--ambar);text-align:right">${row.cards ?? 0}</div>
+    </div>`;
+  }).join('');
+}
+
+function setupGuidedFlow(){
+  $('btn-flow-next')?.addEventListener('click', ()=>{
+    const action = $('btn-flow-next').dataset.flowAction;
+    runFlowAction(action);
+  });
+  document.querySelectorAll('[data-flow-action]').forEach(btn=>{
+    btn.addEventListener('click', ()=>runFlowAction(btn.dataset.flowAction, true));
+  });
+  document.querySelectorAll('[data-test-action]').forEach(btn=>{
+    btn.addEventListener('click', ()=>runTestAction(btn.dataset.testAction));
+  });
+}
+
+async function runFlowAction(action, manual=false){
+  if(!action) return;
+  const dangerous = ['safe_reset','standby'].includes(action);
+  if(manual && dangerous && !confirm('Accion manual sensible. Continuar?')) return;
+  try{
+    const d = await api('/api/admin/flow/action', { action });
+    const label = d.state?.recommendedAction?.label || action;
+    if(d.state){ serverState = d.state; render(d.state); }
+    log(`Flujo: ${action}`);
+    toast(label);
+  }catch(e){
+    log(`Fallo flujo: ${e.message}`);
+    toast(e.message, true);
+  }
+}
+
+async function runTestAction(action){
+  if(!action) return;
+  if(action === 'clear' && !confirm('Limpiar jugadores simulados y estado de test?')) return;
+  try{
+    await api(`/api/admin/test/${action}`, action === 'players' ? { count:20 } : {});
+    log(`Test: ${action}`);
+    toast(`Test ${action}`);
+  }catch(e){
+    log(`Fallo test: ${e.message}`);
+    toast(e.message, true);
+  }
+}
+
+function setupPhaseButtons(){
+  document.querySelectorAll('.phase-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const phase = btn.dataset.phase;
+      try{
+        await api('/api/admin/phase', { phase });
+        log(`Fase → ${phase}`);
+        toast(`Fase: ${phase}`);
+      }catch(e){ toast(e.message, true); }
+    });
+  });
+}
+
+async function startGame(gameId){
+  if(!confirm('Inicio manual de juego. Mejor usar el flujo guiado salvo emergencia. Continuar?')) return;
+  try{
+    await api('/api/admin/game/set', { game:gameId });
+    await api('/api/admin/phase', { phase:'GAME_INTRO', force:true });
+    await new Promise(r=>setTimeout(r,800));
+    await api('/api/admin/game/start', { gameId, force:true });
+    log(`Juego iniciado: ${gameId}`);
+    toast(`▶ ${gameId} iniciado`);
+  }catch(e){ toast(e.message, true); }
+}
+
+function setupGameButtons(){
+  $('btn-open-vote').addEventListener('click', async ()=>{
+    try{
+      await api('/api/admin/vote/open', {});
+      log('Votación abierta');
+      toast('Votación abierta');
+    }catch(e){ toast(e.message, true); }
+  });
+
+  $('btn-close-vote').addEventListener('click', async ()=>{
+    try{
+      const d = await api('/api/admin/vote/close', {});
+      log(`Votación cerrada — Ganador: ${d.winner?.label}`);
+      toast(`Ganador: ${d.winner?.label}`);
+    }catch(e){ toast(e.message, true); }
+  });
+
+  $('btn-results-snap').addEventListener('click', async ()=>{
+    try{
+      await api('/api/admin/results/snapshot', {});
+      await api('/api/admin/phase', { phase:'RESULTS' });
+      log('Resultados actualizados');
+      toast('Resultados mostrados');
+    }catch(e){ toast(e.message, true); }
+  });
+}
+
+async function addPoints(playerId, sign){
+  const inputEl = $(`pt-${playerId}`);
+  const delta = sign * Math.abs(parseInt(inputEl?.value)||10);
+  try{
+    await api('/api/admin/points', { playerId, delta });
+    log(`+${delta} pts → ${playerId}`);
+  }catch(e){ toast(e.message, true); }
+}
+
+async function kickPlayer(id, name){
+  if(!confirm(`¿Expulsar a ${name}?`)) return;
+  try{
+    await api('/api/admin/kick', { playerId:id });
+    log(`Expulsado: ${name}`);
+    toast(`${name} expulsado`);
+  }catch(e){ toast(e.message, true); }
+}
+
+function setupMusicButtons(){
+  $('btn-set-music').addEventListener('click', async ()=>{
+    const title = $('music-title').value.trim();
+    const artist = $('music-artist').value.trim();
+    if(!title){ toast('Escribe el título', true); return; }
+    try{
+      await api('/api/admin/music', { title, artist });
+      log(`Música: ${title} — ${artist}`);
+      toast(`🎵 ${title}`);
+      $('music-title').value='';
+      $('music-artist').value='';
+    }catch(e){ toast(e.message, true); }
+  });
+
+  $('btn-stop-music').addEventListener('click', async ()=>{
+    try{
+      await api('/api/admin/music', {});
+      log('Música parada');
+      toast('Música parada');
+    }catch(e){ toast(e.message, true); }
+  });
+}
+
+let audioUpdateTimer = null;
+function setupAudioButtons(){
+  const sliders = ['audio-master','audio-music','audio-sfx'];
+  const updateLabels = () => {
+    sliders.forEach(id => {
+      const input = $(id);
+      const label = $(`${id}-label`);
+      if(input && label) label.textContent = `${input.value}%`;
+    });
+  };
+  const send = (extra={}) => {
+    updateLabels();
+    clearTimeout(audioUpdateTimer);
+    audioUpdateTimer = setTimeout(async ()=>{
+      try{
+        const payload = {
+          masterVolume:(Number($('audio-master')?.value) || 0) / 100,
+          musicVolume:(Number($('audio-music')?.value) || 0) / 100,
+          sfxVolume:(Number($('audio-sfx')?.value) || 0) / 100,
+          ...extra,
+        };
+        const r = await api('/api/admin/audio', payload);
+        if(r.state){ serverState = r.state; render(r.state); }
+      }catch(e){ toast(e.message, true); }
+    }, 160);
+  };
+  sliders.forEach(id => {
+    $(id)?.addEventListener('input', ()=>send());
+    $(id)?.addEventListener('change', ()=>send());
+  });
+  $('btn-audio-mute')?.addEventListener('click', async ()=>{
+    try{
+      const muted = !(serverState?.audio?.muted);
+      const r = await api('/api/admin/audio', { muted });
+      if(r.state){ serverState = r.state; render(r.state); }
+      toast(muted ? 'Audio muteado' : 'Audio reactivado');
+    }catch(e){ toast(e.message, true); }
+  });
+}
+
+function setSuggestion(title, artist){
+  $('music-title').value = title;
+  $('music-artist').value = artist;
+  toast(`Cargado: ${title}`);
+}
+
+function setupAnnounceButtons(){
+  $('btn-announce').addEventListener('click', async ()=>{
+    const text = $('announce-text').value.trim();
+    if(!text){ toast('Escribe el mensaje', true); return; }
+    try{
+      await api('/api/admin/announce', { text, color:'#ff4f93' });
+      log(`Anuncio: ${text}`);
+      toast('Anuncio enviado');
+    }catch(e){ toast(e.message, true); }
+  });
+
+  $('btn-clear-announce').addEventListener('click', async ()=>{
+    try{
+      await api('/api/admin/announce', {});
+      $('announce-text').value='';
+      log('Anuncio limpiado');
+    }catch(e){ toast(e.message, true); }
+  });
+}
+
+function setupVoteButtons(){
+  const impAction = async (path, label) => {
+    try{
+      await api(path, {});
+      log(label);
+      toast(label);
+    }catch(e){ toast(e.message, true); }
+  };
+  const casoAction = async (path, label, body={}) => {
+    try{
+      const r = await api(path, body);
+      if(r.state){ serverState = r.state; render(r.state); }
+      log(label);
+      toast(label);
+    }catch(e){ toast(e.message, true); }
+  };
+  $('btn-caso-next')?.addEventListener('click', ()=>casoAction('/api/admin/caso/next', 'Caso: siguiente fase'));
+  $('btn-caso-pause')?.addEventListener('click', ()=>casoAction('/api/admin/caso/pause', 'Caso: pausa'));
+  $('btn-caso-resume')?.addEventListener('click', ()=>casoAction('/api/admin/caso/resume', 'Caso: reanudado'));
+  $('btn-caso-repeat')?.addEventListener('click', ()=>casoAction('/api/admin/caso/repeat', 'Caso: fase repetida'));
+  $('btn-caso-force-vote')?.addEventListener('click', ()=>casoAction('/api/admin/caso/force-voting', 'Caso: votacion forzada'));
+  $('btn-caso-close-vote')?.addEventListener('click', ()=>casoAction('/api/admin/caso/close-voting', 'Caso: votacion cerrada'));
+  $('btn-caso-reveal')?.addEventListener('click', ()=>casoAction('/api/admin/caso/reveal', 'Caso: verdad revelada'));
+  $('btn-caso-reset')?.addEventListener('click', ()=>{
+    if(confirm('Generar un nuevo expediente de Caso Cerrado?')) casoAction('/api/admin/caso/safe-reset', 'Caso: nuevo expediente');
+  });
+  $('btn-caso-phase')?.addEventListener('click', ()=>casoAction('/api/admin/caso/phase', 'Caso: fase manual', { phase:$('caso-phase-select')?.value }));
+  document.querySelectorAll('[data-caso-test]').forEach(btn=>{
+    btn.addEventListener('click', ()=>casoAction(`/api/admin/caso/test/${btn.dataset.casoTest}`, `Caso test: ${btn.dataset.casoTest}`));
+  });
+  $('btn-impostor-next')?.addEventListener('click', ()=>impAction('/api/admin/impostor/next', 'Impostor: siguiente'));
+  $('btn-impostor-pair')?.addEventListener('click', ()=>impAction('/api/admin/impostor/generate-pair', 'Impostor: nuevo par'));
+  $('btn-impostor-pause')?.addEventListener('click', ()=>impAction('/api/admin/impostor/pause', 'Impostor: pausa'));
+  $('btn-impostor-resume')?.addEventListener('click', ()=>impAction('/api/admin/impostor/resume', 'Impostor: reanudar'));
+  $('btn-impostor-repeat')?.addEventListener('click', ()=>impAction('/api/admin/impostor/repeat', 'Impostor: repetir fase'));
+  $('btn-impostor-cancel')?.addEventListener('click', ()=>{
+    if(confirm('Cancelar partida de El Impostor?')) impAction('/api/admin/impostor/cancel', 'Impostor: cancelado');
+  });
+  document.querySelectorAll('[data-impostor-test]').forEach(btn=>{
+    btn.addEventListener('click', ()=>impAction(`/api/admin/impostor/test/${btn.dataset.impostorTest}`, `Test impostor: ${btn.dataset.impostorTest}`));
+  });
+
+  $('btn-impostor-vote')?.addEventListener('click', async ()=>{
+    try{
+      await api('/api/admin/impostor/voting', {});
+      log('Votación impostor abierta');
+      toast('Votación abierta');
+    }catch(e){ toast(e.message, true); }
+  });
+
+  $('btn-start-impostor')?.addEventListener('click', ()=>impAction('/api/admin/impostor/start', 'Impostor: nueva partida'));
+
+  // ── ÚLTIMO EXAMEN ─────────────────────────────────────────
+  const examenAction = async (path, label, body={}) => {
+    try{
+      const r = await api(path, body);
+      if(r.state){ serverState = r.state; render(r.state); }
+      log(label);
+      toast(label);
+    }catch(e){ toast(e.message, true); }
+  };
+  $('btn-examen-next')?.addEventListener('click', ()=>examenAction('/api/admin/examen/next', 'Examen: siguiente'));
+  $('btn-examen-team-reveal')?.addEventListener('click', ()=>examenAction('/api/admin/examen/team-reveal', 'Examen: equipos'));
+  $('btn-examen-intro')?.addEventListener('click', ()=>examenAction('/api/admin/examen/intro', 'Examen: intro'));
+  $('btn-examen-launch')?.addEventListener('click', ()=>examenAction('/api/admin/examen/launch', 'Examen: pregunta lanzada'));
+  $('btn-examen-correct')?.addEventListener('click', ()=>examenAction('/api/admin/examen/correct', 'Examen: CORRECTO'));
+  $('btn-examen-wrong')?.addEventListener('click', ()=>examenAction('/api/admin/examen/wrong', 'Examen: incorrecto / rebote'));
+  $('btn-examen-pass')?.addEventListener('click', ()=>examenAction('/api/admin/examen/pass', 'Examen: pasapalabra'));
+  $('btn-examen-skip')?.addEventListener('click', ()=>examenAction('/api/admin/examen/skip', 'Examen: saltada'));
+  $('btn-examen-end')?.addEventListener('click', ()=>{ if(confirm('Terminar partida de Último Examen?')) examenAction('/api/admin/examen/end', 'Examen: terminado'); });
+  $('btn-examen-pick')?.addEventListener('click', ()=>{
+    const v = $('examen-answerer-select')?.value || '';
+    if(!v) return toast('Selecciona un jugador', true);
+    examenAction('/api/admin/examen/pick-answerer', 'Examen: respondedor asignado', { playerId:v });
+  });
+  $('btn-examen-award')?.addEventListener('click', ()=>{
+    const v = $('examen-award-player')?.value || '';
+    const d = parseInt($('examen-award-delta')?.value, 10) || 0;
+    if(!v) return toast('Selecciona un jugador', true);
+    examenAction('/api/admin/examen/award', 'Examen: corrección manual', { playerId:v, delta:d });
+  });
+  $('btn-examen-safe-reset')?.addEventListener('click', ()=>{
+    if(confirm('Safe reset de Último Examen?')) examenAction('/api/admin/examen/safe-reset', 'Examen: safe reset');
+  });
+  document.querySelectorAll('[data-examen-test]').forEach(btn=>{
+    btn.addEventListener('click', ()=>examenAction(`/api/admin/examen/test/${btn.dataset.examenTest}`, `Test examen: ${btn.dataset.examenTest}`));
+  });
+}
+
+function setupDangerButtons(){
+  $('btn-reset').addEventListener('click', async ()=>{
+    if(!confirm('SAFE RESET: vuelve a STANDBY sin borrar jugadores, puntos ni ranking. Continuar?')) return;
+    try{
+      await api('/api/admin/reset', {});
+      log('SAFE RESET');
+      toast('Safe reset completado');
+    }catch(e){ toast(e.message, true); }
+  });
+  $('btn-hard-reset')?.addEventListener('click', async ()=>{
+    if(!confirm('HARD RESET borra jugadores, puntos, ranking y juegos jugados. Continuar?')) return;
+    const txt = prompt('Escribe BORRAR TODO para confirmar');
+    if(txt !== 'BORRAR TODO') return;
+    try{
+      await api('/api/admin/reset', { hard:true, confirm:'BORRAR TODO' });
+      log('HARD RESET');
+      toast('Hard reset completado');
+    }catch(e){ toast(e.message, true); }
+  });
+}
+
+function setupRecoveryButtons(){
+  document.querySelectorAll('[data-recover-action]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const action = btn.dataset.recoverAction;
+      try{
+        const r = await api(`/api/admin/recover/${action}`, {});
+        if(r.state){ serverState = r.state; render(r.state); }
+        log(`Recover game: ${action}`);
+        toast('Recovery aplicado');
+      }catch(e){ toast(e.message, true); }
+    });
+  });
+}
+
+function setupStressButtons(){
+  document.querySelectorAll('[data-stress-count]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const count = btn.dataset.stressCount;
+      try{
+        const r = await api(`/api/admin/stress/${count}`, {});
+        if(r.state){ serverState = r.state; render(r.state); }
+        const ms = r.stress?.durationMs ?? '?';
+        const votes = r.stress?.voteTotal ?? 0;
+        log(`Stress test ${count}: ${ms}ms, ${votes} votos`);
+        toast(`Stress ${count}: ${ms}ms`);
+      }catch(e){ toast(e.message, true); }
+    });
+  });
+}
+
+function setTotalGuests(){
+  const total = parseInt($('total-guests-input').value)||20;
+  api('/api/admin/guests', { total }).then(()=>{
+    log(`Total invitados: ${total}`);
+    toast(`${total} invitados`);
+  }).catch(e=>toast(e.message, true));
+}
+</script>
+</body>
+</html>
